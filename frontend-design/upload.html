@@ -1,0 +1,384 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Subir documento — Apunta</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#860029',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#A8203E',
+        'light-on-primary-container': '#FFBEC3',
+        'light-secondary': '#1A648C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92D0FD',
+        'light-on-secondary-container': '#045A81',
+        'light-tertiary': '#004A37',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00644B',
+        'light-on-tertiary-container': '#8EDEBE',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F9',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F9',
+        'light-surface-dim': '#DADADA',
+        'light-surface-bright': '#F9F9F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F3',
+        'light-surface-container': '#EEEEEE',
+        'light-surface-container-high': '#E8E8E8',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#FDDADC',
+        'light-on-surface-variant': '#584142',
+        'light-outline': '#8C7072',
+        'light-outline-variant': '#E0BEC0',
+        'light-inverse-surface': '#2F3131',
+        'light-inverse-on-surface': '#F0F1F1',
+        'light-inverse-primary': '#FFB2B8',
+        'dark-primary': '#FFB2B8',
+        'dark-on-primary': '#67001E',
+        'dark-primary-container': '#A8203E',
+        'dark-on-primary-container': '#FFBEC3',
+        'dark-secondary': '#8FCEFA',
+        'dark-on-secondary': '#00344D',
+        'dark-secondary-container': '#00587F',
+        'dark-on-secondary-container': '#8FCDFA',
+        'dark-tertiary': '#86D6B7',
+        'dark-on-tertiary': '#003829',
+        'dark-tertiary-container': '#00644B',
+        'dark-on-tertiary-container': '#8EDEBE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#121414',
+        'dark-surface-bright': '#38393A',
+        'dark-surface-container-lowest': '#0C0F0F',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#584142',
+        'dark-on-surface-variant': '#E0BEC0',
+        'dark-outline': '#A7898B',
+        'dark-outline-variant': '#584142',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#2F3131',
+        'dark-inverse-primary': '#B12744',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Work Sans"', 'sans-serif'],
+        'label': ['"Work Sans"', 'sans-serif'],
+        'mono': ['"Roboto Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&amp;family=Roboto+Mono:wght@500&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Riel lateral compartido -->
+    <aside class="w-full lg:w-60 shrink-0 min-h-[1024px] bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Marca -->
+        <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Apunta</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Archivo universitario</span>
+          </div>
+        </a>
+
+        <!-- Navegación principal -->
+        <nav aria-label="Navegación principal" class="flex flex-col gap-gutter-xs">
+          <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg">Explorar apuntes</span>
+          </a>
+          <a href="SubirDocumento.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg">Subir documento</span>
+          </a>
+          <a href="../previsualizar-documento/PrevisualizarDocumento.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+            <span data-design-text-token="label-lg">Mis guardados</span>
+          </a>
+        </nav>
+
+        <!-- Asignaturas guardadas -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Mis asignaturas</span>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center justify-between gap-gutter-xs px-2.5 py-2 rounded-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Redes de Computadores</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums">18</span>
+              </a>
+            </li>
+            <li>
+              <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center justify-between gap-gutter-xs px-2.5 py-2 rounded-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Estructuras de Datos</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums">24</span>
+              </a>
+            </li>
+            <li>
+              <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center justify-between gap-gutter-xs px-2.5 py-2 rounded-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Cálculo II</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums">15</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Perfil estudiante -->
+      <div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-md shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">LM</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Lucía Mendoza</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ing. Informática · 4.º</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Barra superior -->
+      <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg lg:px-page-margin py-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm">
+          <a href="../explorar-documentos/ExplorarDocumentos.html" class="inline-flex items-center gap-gutter-xs px-2.5 py-1.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Volver a explorar</span>
+          </a>
+        </div>
+        <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant">Formato admitido: PDF hasta 25 MB</span>
+      </header>
+
+      <!-- Formulario de subida -->
+      <main class="flex-1 px-gutter-lg lg:px-page-margin py-gutter-xl max-w-5xl w-full flex flex-col gap-gutter-xl">
+        <header class="flex flex-col gap-gutter-xs">
+          <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface text-balance">Subir documento</h1>
+          <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant text-pretty">Comparte tus apuntes o exámenes resueltos clasificados por carrera, asignatura y año académico.</p>
+        </header>
+
+        <form onsubmit="handleUpload(event)" class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl items-start">
+
+          <!-- Columna izquierda: Archivo y metadatos -->
+          <div class="lg:col-span-8 bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-lg">
+
+            <!-- Zona de archivo -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Archivo PDF</span>
+              <label for="file-upload" class="cursor-pointer border-2 border-dashed border-light-outline-variant rounded-md bg-light-surface-container-low p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-sm hover:border-light-primary transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[32px] text-light-primary" aria-hidden="true">cloud_upload</span>
+                <span id="file-name-display" data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Arrastra tu PDF aquí o haz clic para seleccionarlo</span>
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Se generará automáticamente una previsualización de las primeras páginas</span>
+                <input id="file-upload" type="file" accept=".pdf" class="sr-only" onchange="updateFileName(this)">
+              </label>
+            </div>
+
+            <!-- Título -->
+            <label data-component-id="input-field-text" data-component-type="input-field" data-component-variant="text" class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Título del documento</span>
+              <input type="text" required placeholder="Ej. Apuntes completos Tema 1–5 Cálculo II" class="w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Usa un título descriptivo que incluya tema o convocatoria.</span>
+            </label>
+
+            <!-- Selectores Carrera, Asignatura y Año -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-gutter-md">
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Carrera</span>
+                <select required class="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value>Seleccionar...</option>
+                  <option value="Ingeniería Informática" selected>Ingeniería Informática</option>
+                  <option value="Derecho">Derecho</option>
+                  <option value="ADE">ADE</option>
+                  <option value="Medicina">Medicina</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Asignatura</span>
+                <select required class="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value>Seleccionar...</option>
+                  <option value="Redes de Computadores" selected>Redes de Computadores</option>
+                  <option value="Estructuras de Datos">Estructuras de Datos</option>
+                  <option value="Cálculo II">Cálculo II</option>
+                  <option value="Sistemas Operativos">Sistemas Operativos</option>
+                </select>
+              </label>
+
+              <label class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Año académico</span>
+                <select required class="w-full rounded-md border border-light-outline-variant bg-light-surface px-3 py-2 text-body-md text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary">
+                  <option value="2024–25" selected>2024–25</option>
+                  <option value="2023–24">2023–24</option>
+                  <option value="2022–23">2022–23</option>
+                </select>
+              </label>
+            </div>
+
+            <!-- Tipo de documento -->
+            <div class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Tipo de documento</span>
+              <div class="flex flex-wrap items-center gap-gutter-sm">
+                <button type="button" onclick="selectDocType(this)" aria-pressed="true" class="doc-type-chip px-3 py-1.5 rounded-md border border-light-secondary bg-light-secondary-container text-light-on-secondary-container font-label text-label-md">
+                  <span data-design-text-token="label-md">Apuntes</span>
+                </button>
+                <button type="button" onclick="selectDocType(this)" aria-pressed="false" class="doc-type-chip px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">
+                  <span data-design-text-token="label-md">Examen resuelto</span>
+                </button>
+                <button type="button" onclick="selectDocType(this)" aria-pressed="false" class="doc-type-chip px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">
+                  <span data-design-text-token="label-md">Práctica</span>
+                </button>
+                <button type="button" onclick="selectDocType(this)" aria-pressed="false" class="doc-type-chip px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary">
+                  <span data-design-text-token="label-md">Formulario</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Descripción -->
+            <label class="flex flex-col gap-gutter-xs">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Descripción breve</span>
+              <textarea rows="3" placeholder="Resume qué temas cubre el documento, si incluye ejercicios resueltos o profesor de referencia..." class="w-full rounded-md border border-light-outline-variant bg-light-surface px-gutter-md py-2 text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary"></textarea>
+            </label>
+
+            <!-- Botones de acción -->
+            <div class="flex items-center justify-end gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+              <a href="../explorar-documentos/ExplorarDocumentos.html" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="inline-flex items-center justify-center px-gutter-lg py-2.5 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant font-label text-label-lg hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span data-design-text-token="label-lg">Cancelar</span>
+              </a>
+              <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">publish</span>
+                <span id="submit-label" data-design-text-token="label-lg">Publicar documento</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Columna derecha: Guía de calidad -->
+          <aside class="lg:col-span-4 flex flex-col gap-gutter-md">
+            <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+              <header class="flex items-center gap-gutter-sm">
+                <span class="material-symbols-outlined text-[20px] text-light-tertiary" aria-hidden="true">check_circle</span>
+                <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Antes de publicar</h2>
+              </header>
+              <ul class="flex flex-col gap-gutter-sm">
+                <li class="flex items-start gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">arrow_right</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Comprueba que el PDF es legible y no tiene páginas cortadas.</span>
+                </li>
+                <li class="flex items-start gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">arrow_right</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Asigna la carrera, asignatura y año exactos para que aparezca en documentos relacionados.</span>
+                </li>
+                <li class="flex items-start gap-gutter-xs">
+                  <span class="material-symbols-outlined text-[16px] text-light-primary mt-0.5 shrink-0" aria-hidden="true">arrow_right</span>
+                  <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Elimina datos personales de las portadas antes de subir el archivo.</span>
+                </li>
+              </ul>
+            </article>
+          </aside>
+
+        </form>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function updateFileName(input) {
+      if (input.files && input.files.length > 0) {
+        document.getElementById('file-name-display').textContent = input.files[0].name;
+      }
+    }
+    function selectDocType(btn) {
+      document.querySelectorAll('.doc-type-chip').forEach((el) => {
+        el.setAttribute('aria-pressed', 'false');
+        el.className = 'doc-type-chip px-3 py-1.5 rounded-md border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-label text-label-md hover:border-light-primary';
+      });
+      btn.setAttribute('aria-pressed', 'true');
+      btn.className = 'doc-type-chip px-3 py-1.5 rounded-md border border-light-secondary bg-light-secondary-container text-light-on-secondary-container font-label text-label-md';
+    }
+    function handleUpload(e) {
+      e.preventDefault();
+      const label = document.getElementById('submit-label');
+      label.textContent = 'Documento publicado';
+      setTimeout(() => { label.textContent = 'Publicar documento'; }, 1800);
+    }
+  </script>
+
+
+</body></html>

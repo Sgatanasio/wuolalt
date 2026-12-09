@@ -1,0 +1,437 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Previsualizar y descargar — Apunta</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#860029',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#A8203E',
+        'light-on-primary-container': '#FFBEC3',
+        'light-secondary': '#1A648C',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#92D0FD',
+        'light-on-secondary-container': '#045A81',
+        'light-tertiary': '#004A37',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#00644B',
+        'light-on-tertiary-container': '#8EDEBE',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F9F9F9',
+        'light-on-background': '#1A1C1C',
+        'light-surface': '#F9F9F9',
+        'light-surface-dim': '#DADADA',
+        'light-surface-bright': '#F9F9F9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F3F3F3',
+        'light-surface-container': '#EEEEEE',
+        'light-surface-container-high': '#E8E8E8',
+        'light-surface-container-highest': '#E2E2E2',
+        'light-on-surface': '#1A1C1C',
+        'light-surface-variant': '#FDDADC',
+        'light-on-surface-variant': '#584142',
+        'light-outline': '#8C7072',
+        'light-outline-variant': '#E0BEC0',
+        'light-inverse-surface': '#2F3131',
+        'light-inverse-on-surface': '#F0F1F1',
+        'light-inverse-primary': '#FFB2B8',
+        'dark-primary': '#FFB2B8',
+        'dark-on-primary': '#67001E',
+        'dark-primary-container': '#A8203E',
+        'dark-on-primary-container': '#FFBEC3',
+        'dark-secondary': '#8FCEFA',
+        'dark-on-secondary': '#00344D',
+        'dark-secondary-container': '#00587F',
+        'dark-on-secondary-container': '#8FCDFA',
+        'dark-tertiary': '#86D6B7',
+        'dark-on-tertiary': '#003829',
+        'dark-tertiary-container': '#00644B',
+        'dark-on-tertiary-container': '#8EDEBE',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#121414',
+        'dark-on-background': '#E2E2E2',
+        'dark-surface': '#121414',
+        'dark-surface-dim': '#121414',
+        'dark-surface-bright': '#38393A',
+        'dark-surface-container-lowest': '#0C0F0F',
+        'dark-surface-container-low': '#1A1C1C',
+        'dark-surface-container': '#1E2020',
+        'dark-surface-container-high': '#282A2B',
+        'dark-surface-container-highest': '#333535',
+        'dark-on-surface': '#E2E2E2',
+        'dark-surface-variant': '#584142',
+        'dark-on-surface-variant': '#E0BEC0',
+        'dark-outline': '#A7898B',
+        'dark-outline-variant': '#584142',
+        'dark-inverse-surface': '#E2E2E2',
+        'dark-inverse-on-surface': '#2F3131',
+        'dark-inverse-primary': '#B12744',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '4px',
+        'md': '4px',
+        'lg': '6px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+      },
+      fontFamily: {
+        'display': ['"Manrope"', 'sans-serif'],
+        'headline': ['"Manrope"', 'sans-serif'],
+        'title': ['"Manrope"', 'sans-serif'],
+        'body': ['"Work Sans"', 'sans-serif'],
+        'label': ['"Work Sans"', 'sans-serif'],
+        'mono': ['"Roboto Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.75px', fontWeight: '800' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.5px', fontWeight: '800' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.4px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '-0.15px', fontWeight: '700' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '19px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['11px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '100ms',
+        'surface-enter': '180ms',
+        'surface-exit': '120ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&amp;family=Roboto+Mono:wght@500&amp;family=Work+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+    <!-- Riel lateral compartido -->
+    <aside class="w-full lg:w-60 shrink-0 min-h-[1024px] bg-light-surface-container-low border-b lg:border-b-0 lg:border-r border-light-outline-variant p-gutter-lg flex flex-col justify-between gap-gutter-xl" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col gap-gutter-xl">
+        <!-- Marca -->
+        <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center gap-gutter-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-light-primary rounded-md">
+          <div class="w-9 h-9 rounded-md bg-light-primary text-light-on-primary flex items-center justify-center">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu_book</span>
+          </div>
+          <div class="flex flex-col">
+            <span data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">Apunta</span>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Archivo universitario</span>
+          </div>
+        </a>
+
+        <!-- Navegación principal -->
+        <nav aria-label="Navegación principal" class="flex flex-col gap-gutter-xs">
+          <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">search</span>
+            <span data-design-text-token="label-lg">Explorar apuntes</span>
+          </a>
+          <a href="../subir-documento/SubirDocumento.html" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md text-light-on-surface-variant hover:bg-light-surface-container hover:text-light-on-surface transition-colors duration-state-change font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg">Subir documento</span>
+          </a>
+          <a href="PrevisualizarDocumento.html" aria-current="page" class="flex items-center gap-gutter-sm px-3 py-2.5 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-primary font-label text-label-lg">
+            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+            <span data-design-text-token="label-lg">Mis guardados</span>
+          </a>
+        </nav>
+
+        <!-- Asignaturas guardadas -->
+        <div class="flex flex-col gap-gutter-sm pt-gutter-md border-t border-light-outline-variant">
+          <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant uppercase tracking-wider">Mis asignaturas</span>
+          <ul class="flex flex-col gap-gutter-xs">
+            <li>
+              <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center justify-between gap-gutter-xs px-2.5 py-2 rounded-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Redes de Computadores</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums">18</span>
+              </a>
+            </li>
+            <li>
+              <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center justify-between gap-gutter-xs px-2.5 py-2 rounded-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Estructuras de Datos</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums">24</span>
+              </a>
+            </li>
+            <li>
+              <a href="../explorar-documentos/ExplorarDocumentos.html" class="flex items-center justify-between gap-gutter-xs px-2.5 py-2 rounded-md hover:bg-light-surface-container transition-colors duration-state-change">
+                <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface">Cálculo II</span>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums">15</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Perfil estudiante -->
+      <div class="pt-gutter-md border-t border-light-outline-variant flex items-center gap-gutter-sm">
+        <div class="w-9 h-9 rounded-full bg-light-secondary-container text-light-on-secondary-container flex items-center justify-center font-label text-label-md shrink-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md">LM</span>
+        </div>
+        <div class="flex flex-col min-w-0">
+          <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">Lucía Mendoza</span>
+          <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Ing. Informática · 4.º</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Área principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Barra superior contextual -->
+      <header class="sticky top-0 z-20 bg-light-surface-container-lowest border-b border-light-outline-variant px-gutter-lg lg:px-page-margin py-gutter-md flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-gutter-sm flex-wrap">
+          <a href="../explorar-documentos/ExplorarDocumentos.html" class="inline-flex items-center gap-gutter-xs px-2.5 py-1.5 rounded-md border border-light-outline-variant bg-light-surface text-light-on-surface hover:bg-light-surface-container-low font-label text-label-md transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+            <span data-design-text-token="label-md">Volver a explorar</span>
+          </a>
+          <nav aria-label="Ruta de navegación" class="flex items-center gap-gutter-xs text-light-on-surface-variant">
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Ing. Informática</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="body-sm" class="font-body text-body-sm">Redes de Computadores</span>
+            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">chevron_right</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">2024–25</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-gutter-sm shrink-0">
+          <a href="../subir-documento/SubirDocumento.html" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">upload_file</span>
+            <span data-design-text-token="label-lg">Subir documento</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Contenido dividido: Visor de PDF + Ficha y Documentos Relacionados -->
+      <main class="flex-1 px-gutter-lg lg:px-page-margin py-gutter-xl grid grid-cols-1 xl:grid-cols-12 gap-gutter-xl max-w-6xl w-full items-start">
+
+        <!-- Columna izquierda: Previsualización del documento -->
+        <section aria-label="Visor de documento" class="xl:col-span-8 flex flex-col bg-light-surface-container-lowest border border-light-outline-variant rounded-md overflow-hidden">
+          <!-- Barra de herramientas del visor -->
+          <div class="bg-light-surface-container-low border-b border-light-outline-variant px-gutter-md py-gutter-sm flex items-center justify-between gap-gutter-md flex-wrap">
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" onclick="changePage(-1)" aria-label="Página anterior" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_left</span>
+              </button>
+              <span id="page-indicator" data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface px-2 tabular-nums">Página 1 / 24</span>
+              <button type="button" onclick="changePage(1)" aria-label="Página siguiente" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">chevron_right</span>
+              </button>
+            </div>
+
+            <div class="flex items-center gap-gutter-xs">
+              <button type="button" aria-label="Alejar" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_out</span>
+              </button>
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant px-1.5 tabular-nums">100%</span>
+              <button type="button" aria-label="Acercar" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">zoom_in</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Lienzo simulado de la hoja del PDF -->
+          <div class="bg-light-surface-container p-gutter-lg lg:p-gutter-xl flex flex-col gap-gutter-lg">
+            <article class="bg-light-surface-container-lowest border border-light-outline-variant rounded-sm p-gutter-xl flex flex-col gap-gutter-lg">
+              <header class="border-b border-light-outline-variant pb-gutter-md flex items-start justify-between gap-gutter-md">
+                <div class="flex flex-col gap-gutter-xs">
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary uppercase">Redes de Computadores · Tema 4</span>
+                  <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Capa de Red: Direccionamiento IPv4 y Enrutamiento OSPF</h2>
+                </div>
+                <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums shrink-0">Pág. 01</span>
+              </header>
+
+              <div class="flex flex-col gap-gutter-md">
+                <h3 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">1. División en subredes con máscara variable (VLSM)</h3>
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant max-w-prose text-pretty">
+                  A diferencia del direccionamiento con clase, VLSM permite asignar máscaras de longitud distinta según el número real de hosts de cada subred, evitando el desperdicio de direcciones IPv4.
+                </p>
+              </div>
+
+              <!-- Tabla técnica de ejemplo dentro del apunte -->
+              <div class="border border-light-outline-variant rounded-sm overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                  <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                    <tr>
+                      <th data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface px-3 py-2">Subred</th>
+                      <th data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface px-3 py-2">Hosts req.</th>
+                      <th data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface px-3 py-2">Prefijo CIDR</th>
+                      <th data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface px-3 py-2">Dirección de red</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-light-outline-variant">
+                    <tr>
+                      <td data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface px-3 py-2">Laboratorio A</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant px-3 py-2 tabular-nums">60</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary px-3 py-2 tabular-nums">/26</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface px-3 py-2 tabular-nums">192.168.10.0</td>
+                    </tr>
+                    <tr>
+                      <td data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface px-3 py-2">Aula Magna</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant px-3 py-2 tabular-nums">28</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary px-3 py-2 tabular-nums">/27</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface px-3 py-2 tabular-nums">192.168.10.64</td>
+                    </tr>
+                    <tr>
+                      <td data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface px-3 py-2">Enlace R1–R2</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface-variant px-3 py-2 tabular-nums">2</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary px-3 py-2 tabular-nums">/30</td>
+                      <td data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-on-surface px-3 py-2 tabular-nums">192.168.10.96</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="flex flex-col gap-gutter-xs bg-light-surface-container-low border border-light-outline-variant rounded-sm p-gutter-md">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Nota clave de examen</span>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant text-pretty">
+                  Ordena siempre las subredes de mayor a menor número de hosts antes de asignar los bloques para evitar solapamientos.
+                </p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Columna derecha: Ficha de descarga y documentos relacionados -->
+        <aside class="xl:col-span-4 flex flex-col gap-gutter-lg">
+
+          <!-- Tarjeta de descarga e información -->
+          <article data-component-id="card-elevated" data-component-type="card" data-component-variant="elevated" class="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-lg flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <span data-design-text-token="mono-sm" class="font-mono text-mono-sm px-2 py-0.5 rounded-sm bg-light-secondary-container text-light-on-secondary-container tabular-nums">2024–25</span>
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-sm bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm">
+                <span class="material-symbols-outlined text-[14px]" aria-hidden="true">verified</span>
+                <span data-design-text-token="label-sm">Verificado</span>
+              </span>
+            </div>
+
+            <header class="flex flex-col gap-gutter-xs">
+              <h1 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface text-balance">Resumen Tema 4 — Capa de Red y Enrutamiento OSPF</h1>
+              <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Subido por Lucía Mendoza · Ing. Informática</p>
+            </header>
+
+            <dl class="grid grid-cols-2 gap-gutter-sm py-gutter-sm border-y border-light-outline-variant">
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Extensión</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">24 págs. · PDF</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Tamaño</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">3,4 MB</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Descargas</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-on-surface tabular-nums">1.240</dd>
+              </div>
+              <div class="flex flex-col">
+                <dt data-design-text-token="label-sm" class="font-label text-label-sm text-light-on-surface-variant">Valoración</dt>
+                <dd data-design-text-token="mono-md" class="font-mono text-mono-md text-light-secondary tabular-nums">4,9 ★ (86)</dd>
+              </div>
+            </dl>
+
+            <div class="flex items-center gap-gutter-sm">
+              <button type="button" onclick="triggerDownload()" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="flex-1 inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-2.5 rounded-md bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[18px]" aria-hidden="true">download</span>
+                <span id="download-label" data-design-text-token="label-lg">Descargar PDF</span>
+              </button>
+
+              <button type="button" aria-label="Guardar documento" data-component-id="button-icon" data-component-type="button" data-component-variant="icon" class="inline-flex items-center justify-center w-10 h-10 rounded-md bg-light-surface-container-lowest text-light-on-surface border border-light-outline-variant hover:bg-light-surface-container-low transition-colors duration-state-change">
+                <span class="material-symbols-outlined text-[20px]" aria-hidden="true">bookmark</span>
+              </button>
+            </div>
+          </article>
+
+          <!-- Documentos relacionados (misma asignatura / carrera / año) -->
+          <section aria-label="Documentos relacionados" class="flex flex-col gap-gutter-md">
+            <div class="flex items-center justify-between gap-gutter-xs">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-light-on-surface">Documentos relacionados</h2>
+              <span data-design-text-token="label-sm" class="font-label text-label-sm text-light-secondary">Misma asignatura</span>
+            </div>
+
+            <div class="flex flex-col gap-gutter-sm">
+              <a href="PrevisualizarDocumento.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="block bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md hover:border-light-primary transition-colors duration-state-change">
+                <header class="flex items-start justify-between gap-gutter-sm mb-gutter-xs">
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Examen Parcial Noviembre 2023 — TCP/UDP</h3>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums shrink-0">2023–24</span>
+                </header>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">12 págs. · 4,6 ★ · 730 descargas</p>
+              </a>
+
+              <a href="PrevisualizarDocumento.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="block bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md hover:border-light-primary transition-colors duration-state-change">
+                <header class="flex items-start justify-between gap-gutter-sm mb-gutter-xs">
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Práctica 3: Análisis de tramas en Wireshark</h3>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums shrink-0">2024–25</span>
+                </header>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">16 págs. · 4,8 ★ · 490 descargas</p>
+              </a>
+
+              <a href="PrevisualizarDocumento.html" data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" class="block bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-gutter-md hover:border-light-primary transition-colors duration-state-change">
+                <header class="flex items-start justify-between gap-gutter-sm mb-gutter-xs">
+                  <h3 data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface">Guía rápida de comandos Cisco IOS y BGP</h3>
+                  <span data-design-text-token="mono-sm" class="font-mono text-mono-sm text-light-secondary tabular-nums shrink-0">2024–25</span>
+                </header>
+                <p data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">8 págs. · 4,9 ★ · 610 descargas</p>
+              </a>
+            </div>
+          </section>
+
+        </aside>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    let currentPage = 1;
+    const totalPages = 24;
+    function changePage(delta) {
+      currentPage = Math.max(1, Math.min(totalPages, currentPage + delta));
+      document.getElementById('page-indicator').textContent = `Página ${currentPage} / ${totalPages}`;
+    }
+    function triggerDownload() {
+      const label = document.getElementById('download-label');
+      label.textContent = 'Descargando...';
+      setTimeout(() => { label.textContent = 'Descargar PDF'; }, 1500);
+    }
+  </script>
+
+
+</body></html>
