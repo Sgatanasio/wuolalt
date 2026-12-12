@@ -23,3 +23,23 @@ _Avoid_: Uploaded, active, approved
 **Withdrawn**:
 The final state of a **Document** that has been taken out of the collection. A Withdrawn **Document** never becomes **Published** again.
 _Avoid_: Deleted, archived, hidden, unpublished
+
+**University**:
+An institution whose **Degrees** the collection covers.
+_Avoid_: School, centre, faculty
+
+**Degree**:
+An official title offered by one **University**, made up of **Subjects**.
+_Avoid_: Career, course, programme
+
+**Subject**:
+A unit of study within exactly one **Degree**. What a **University** teaches jointly to two **Degrees** is two Subjects.
+_Avoid_: Course, module, class
+
+**Academic Year**:
+The teaching year, such as 2024–25, of the course that a **Document**'s content belongs to. It is not when the content was written or **Published**.
+_Avoid_: Year, course year, upload year
+
+**Year of Study**:
+The year of its **Degree**, such as 1st or 2nd, in which a **Subject** is meant to be taken. A **Subject** that its **Degree** ties to no single year has none.
+_Avoid_: Course year, level, academic year
