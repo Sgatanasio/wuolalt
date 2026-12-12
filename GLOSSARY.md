@@ -12,6 +12,18 @@ _Avoid_: File, upload, note, resource, draft
 The person who **Published** a **Document**.
 _Avoid_: Author, uploader, owner
 
+**Public Name**:
+The unique name a person chooses for readers to know them by as a **Contributor**. It never changes and need not be their real name.
+_Avoid_: Username, real name, nickname, handle
+
+**Administrator**:
+A person appointed to look after the collection and its catalogue. They can withdraw any **Document**, correct how it is classified, and make a person **Blocked**.
+_Avoid_: Moderator, staff, owner
+
+**Blocked**:
+The state of a person whom an **Administrator** has stopped from publishing. It can be lifted, and it does not affect the **Documents** they have already **Published**.
+_Avoid_: Banned, suspended, deleted
+
 **Document Type**:
 A label saying what kind of content a **Document** holds: notes, solved exam, exercise or formula sheet.
 _Avoid_: Category, format, tag
