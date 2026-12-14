@@ -56,6 +56,34 @@ A Published Document's Subject must exist at every moment, so a removal can neve
 - **The Download Count** is a separate tally for each Document, outside the aggregate. It may lag or miss a few, and is erased shortly after withdrawal.
 - **The sharing declaration** is a condition for publishing and is not stored.
 
+## Events between contexts
+
+An event is announced only when another context has to react to it.
+
+| Announced by | Event | Who reacts |
+|---|---|---|
+| Document Publishing | **Document Published** | Discovery adds it |
+| Document Publishing | **Document Corrected** | Discovery updates it |
+| Document Publishing | **Document Withdrawn** | Discovery erases it; Useful Marks removes its marks |
+| Membership | **Account Closed** | Document Publishing removes the Contributor from their Documents; Useful Marks removes the marks they gave; Discovery erases their Public Name and the link to their Documents |
+| Useful Marks | **Useful Marks Changed** (a Document's number went up or down) | Discovery updates the order |
+| Academic Catalogue | **Catalogue Changed** (a University, Degree or Subject was added, corrected or removed) | Discovery updates it |
+
+Opening an account, blocking, unblocking, appointing an Administrator and downloading are not events: nobody has to react. Removing a Subject is announced, but ADR-0005 can't rely on that announcement.
+
+**Events carry identities, never content** (ADR-0006). They never hold a title, description, Public Name, email address, withdrawal reason, who a Document's Contributor is or who gave a mark.
+
+**How soon**
+
+| When | At once | Normally within a minute | Normally within minutes |
+|---|---|---|---|
+| A Document is Withdrawn | Its details are erased, and its link shows only that it was withdrawn | It leaves Discovery | Its PDF, preview, Download Count and marks are erased |
+| An account closes | The person can no longer act, their Public Name is free, and each Document's own page stops showing it | The name leaves Discovery | The marks they gave, and their link to their Documents, are erased |
+
+- **Every erasure is finished within 24 hours**, including Discovery's copies, which are erased and not just hidden. One that isn't is a fault that whoever runs wuolalt is told about.
+- **Withdrawing and closing never wait** for another context to react. Until Discovery catches up, a freed Public Name may briefly appear on its former holder's Documents in search results.
+- **Withdrawn and closed always win.** Events may arrive late, twice or out of order, and never bring back a Document, a name or a mark. A mark given at the moment of withdrawal or closing is removed too. A Document Published as its Contributor's account closes stays Published with no Contributor.
+
 ## Generic capabilities
 
 Each is described by what the asking context needs, in that context's words.
@@ -66,3 +94,5 @@ Each is described by what the asking context needs, in that context's words.
 | File Storage | Document Publishing | Keep a PDF unchanged, hand it out, and erase it for good. |
 | Preview Rendering | Document Publishing | Make page images from a PDF. It may fail without stopping publishing. |
 | Notification | Document Publishing | Deliver a message to a Member. Document Publishing decides when and what to say, and Membership supplies the address. |
+
+**Messages to a Contributor** are requests to Notification, not events. When an Administrator withdraws or corrects a Document, its Contributor is sent its title and the reason for the withdrawal or what was changed. The message is put together at that moment, because a Withdrawn Document keeps neither its title nor its Contributor. No copy is kept once it is delivered, and it is dropped and erased if it can't be delivered within 24 hours. It is not sent if the account has closed. A failed message never undoes or delays the Administrator's action.
