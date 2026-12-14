@@ -40,6 +40,22 @@ The supplier's model shapes the dependent's. Nothing depends on Discovery.
 
 **A Subject in use can't be removed.** The rule belongs to the Academic Catalogue, which asks "is this Subject in use?" in its own words. Document Publishing answers. The Academic Catalogue never learns what a Document is, so the dependency still runs one way.
 
+A Published Document's Subject must exist at every moment, so a removal can never slip in between checking a Subject and using it (ADR-0005). Every other rule that relies on another context is checked once, when someone acts, and the result stands.
+
+## Inside Document Publishing
+
+**Document is the only aggregate.** Nothing spans several Documents: there is no quota, and duplicates are allowed. A PDF uploaded by someone who never finishes publishing is not part of the model.
+
+| State | What the Document holds |
+|---|---|
+| Published | Its PDF, title, optional description, Subject, Academic Year, Document Type, Contributor (or none) and when it was Published |
+| Withdrawn | When it was Withdrawn and, if an Administrator did it, the reason, which only Administrators can see |
+
+- **Withdrawal** takes effect at once: the details are erased and the link stops giving out the PDF and preview. The stored files are erased shortly after, retrying until it succeeds.
+- **A correction** changes only what the person changed. If two people change the same detail, the later one wins. Withdrawal beats any correction.
+- **The Download Count** is a separate tally for each Document, outside the aggregate. It may lag or miss a few, and is erased shortly after withdrawal.
+- **The sharing declaration** is a condition for publishing and is not stored.
+
 ## Generic capabilities
 
 Each is described by what the asking context needs, in that context's words.
