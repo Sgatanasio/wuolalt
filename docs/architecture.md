@@ -2,7 +2,7 @@
 
 How wuolalt is built. The domain it serves is in `docs/context-map.md`, terms are in `GLOSSARY.md`, and the reasons for choices that are hard to reverse are in `docs/adr/`.
 
-This document grows as decisions are made. So far it covers the structure of the backend.
+This document grows as decisions are made. So far it covers the structure of the backend and how the Subject rule is guaranteed.
 
 ## What runs
 
@@ -61,9 +61,26 @@ Discovery has no domain layer, because it has no rules of its own to protect. It
 
 All contexts use one PostgreSQL database, with **one schema and one role per context**.
 
-- A context reads and writes only its own schema. There are no joins or foreign keys across schemas, and other contexts' identities are stored as plain values. Guaranteeing ADR-0005 may need one documented exception.
+- A context reads and writes only its own schema. There are no joins or foreign keys across schemas, and other contexts' identities are stored as plain values. The one exception is the foreign key described below.
 - The application connects with a login that has no access to any table. Each transaction first switches to its context's role, so one connection pool is enough.
 - Discovery keeps its own copy of what it searches, filled by asking the other contexts.
+
+## The Subject rule
+
+A Published Document's Subject must exist at every moment (ADR-0005). Two things work together:
+
+1. **A check beforehand** gives a clear answer. Document Publishing asks whether the Subject exists, and the Academic Catalogue asks whether it is in use.
+2. **A foreign key** from Documents to Subjects gives the guarantee (ADR-0008). It catches a change that slips in after the check.
+
+When the key refuses, the infrastructure layer recognises that constraint by name and returns the same refusal as the check, so the person never sees a server error. It isn't retried, because the Subject really is gone or in use. Any other database error stays an error.
+
+These tests run against a real PostgreSQL:
+
+| Test | Proves |
+|---|---|
+| **Forced overlaps:** hold one transaction open, confirm that the other is waiting, then finish the first. Covers publishing or correcting a Document's Subject against removing a Subject or a Degree, in both orders, and with the first undone | Whichever comes first wins, and the other is refused |
+| A Published Document with no Subject is refused, and a Withdrawn Document doesn't prevent a removal | The key can't be bypassed with an empty Subject |
+| PostgreSQL's own list of foreign keys has only this one crossing schemas | It stays the only exception |
 
 ## What fails when a boundary is crossed
 
@@ -73,5 +90,6 @@ All contexts use one PostgreSQL database, with **one schema and one role per con
 | A file that fits none of the known folders | The same |
 | A lint rule that silently allows everything | A test with deliberately wrong imports, which must be refused |
 | Using another context's tables, or forgetting to switch role | PostgreSQL, in tests and in production |
+| A second foreign key between schemas | A test that reads PostgreSQL's list of foreign keys |
 
 The import rules list what is allowed and forbid everything else.
