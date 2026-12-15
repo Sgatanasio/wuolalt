@@ -20,6 +20,8 @@ RUN pnpm install --frozen-lockfile --prod
 
 FROM node:26-slim
 ENV NODE_ENV=production
+# Room for a 50 MB PDF and the rest of the publishing form.
+ENV BODY_SIZE_LIMIT=60M
 WORKDIR /app
 COPY --from=production-dependencies /app/node_modules ./node_modules
 COPY --from=build /app/build ./build

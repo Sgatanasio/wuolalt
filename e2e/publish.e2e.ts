@@ -56,7 +56,7 @@ test('a Member publishes a PDF, and a reader previews and downloads it', async (
 	await page.getByRole('link', { name: 'Descargar' }).click();
 	const download = await downloading;
 	expect(download.suggestedFilename()).toBe(`${title}.pdf`);
-	const saved = await PDFDocument.load(await readFile((await download.path())!), {
+	const saved = await PDFDocument.load(await readFile(await download.path()), {
 		updateMetadata: false
 	});
 	expect(saved.getAuthor()).toBeUndefined();

@@ -9,7 +9,7 @@ Node 26 (`.nvmrc`) and pnpm 10 (`packageManager` in `package.json`). Docker is n
 | Command | What it does |
 |---|---|
 | `pnpm install` | Install dependencies. |
-| `docker compose up -d` | Start PostgreSQL 17 on `localhost:5432` (user, password and database `wuolalt`). |
+| `docker compose up -d` | Start PostgreSQL 17 on `localhost:5432` (user, password and database `wuolalt`) and MinIO on `localhost:9000` with the bucket `wuolalt` (the S3 settings in `.env.example`). |
 | `pnpm db:migrate` | Apply `prisma/migrations` to `DATABASE_URL` (defaults to the Compose database). |
 | `pnpm db:generate` | Generate the Prisma client into `src/lib/server/db/generated` (gitignored). `pnpm install` runs it; run it again after changing `prisma/schema.prisma`. |
 | `pnpm catalogue:load <file.json>` | Load or correct the catalogue in `DATABASE_URL`. `catalogue/example.json` is a small example; the format is described in `src/lib/server/contexts/academic-catalogue/catalogue-file.ts`. Discovery shows it after the worker's next pass. |
@@ -18,7 +18,7 @@ Node 26 (`.nvmrc`) and pnpm 10 (`packageManager` in `package.json`). Docker is n
 | `pnpm lint` | ESLint, including the context boundaries. |
 | `pnpm typecheck` | `svelte-check`. |
 | `pnpm test` | Vitest: unit and integration tests. Integration tests start Docker containers. |
-| `pnpm test:e2e` | Playwright. Builds the app and runs `e2e/serve.ts`: a throwaway PostgreSQL in Docker, migrated and loaded with `e2e/catalogue.json`, with the built worker and web server against it. First run `pnpm exec playwright install chromium`. |
+| `pnpm test:e2e` | Playwright. Builds the app and runs `e2e/serve.ts`: a throwaway PostgreSQL and MinIO in Docker, migrated and loaded with `e2e/catalogue.json`, with the built worker and web server against them. First run `pnpm exec playwright install chromium`. |
 | `pnpm build` | Build the web server into `build/`, the worker into `build/worker.js` and the catalogue script into `build/load-catalogue.js`. |
 
 CI (`.github/workflows/ci.yml`) runs the same commands, then builds the Docker image. On `main` it pushes the image to GHCR tagged with the commit SHA.
@@ -27,12 +27,13 @@ CI (`.github/workflows/ci.yml`) runs the same commands, then builds the Docker i
 
 - **Contexts**: `src/lib/server/contexts/<context>/index.ts` is each context's only public entry point: `document-publishing`, `academic-catalogue`, `membership`, `discovery`. Other files in a context's folder are its internals. Lint fails if anything outside the folder imports them (`eslint-plugin-boundaries`, configured in `eslint.config.js`).
 - **Database**: `prisma/schema.prisma`. Each context's tables live in a PostgreSQL schema named after it (`document_publishing`, `academic_catalogue`, `membership`, `discovery`): give each model `@@schema("<schema>")`. `src/lib/server/db.ts` creates the client. Write migrations with `pnpm exec prisma migrate dev --name <name>` against the Compose database.
-- **Ports**: `src/lib/server/ports/` holds the interfaces for the file store, mail, clock and alerts. Code takes them as arguments; it never calls `new Date()` or a provider directly. Alerts carry a fixed code, never content.
+- **Ports**: `src/lib/server/ports/` holds the interfaces for the file store, mail, clock and alerts. Code takes them as arguments; it never calls `new Date()` or a provider directly. Alerts carry a fixed code, never content. The file store hands files out as streams, so web never holds a whole PDF to serve it.
 - **Fakes**: `src/lib/server/testing/fakes.ts` has an in-memory fake of each port (`FakeClock`, `FakeMail`, `FakeFileStore`, `FakeAlerts`). Each records what it was given in a public field.
 - **Web entry point**: SvelteKit, `src/routes/`. The site is in Spanish (`<html lang="es">`). Routes get the database and contexts from `src/lib/server/web.ts`, which creates one client per process on first use. Readers browse `/universidades/<id>`, `/grados/<id>` and `/asignaturas/<id>`, keyed by the catalogue file's identities.
-- **Adapters**: `src/lib/server/adapters/` holds the production side of the ports and other outside services: `brevo-mail.ts` (mail), `turnstile.ts` (Cloudflare Turnstile), and `outbox-mail.ts`, which writes each message as a JSON file for development and the Playwright tests. Their tests run against local stub servers; never call the real APIs from a test.
-- **Configuration**: environment variables, read in `src/lib/server/web.ts`. Mail goes through Brevo when `BREVO_API_KEY` and `MAIL_FROM` are set, otherwise to files in `MAIL_OUTBOX_DIR` (`pnpm dev`: open the newest file there to find your sign-in code). Turnstile is on only when `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are both set; Cloudflare's test keys are in `.env.example`. Behind Cloudflare Tunnel set `ADDRESS_HEADER=cf-connecting-ip` so the rate limit per IP address sees the visitor's address, not the tunnel's.
+- **Adapters**: `src/lib/server/adapters/` holds the production side of the ports and other outside services: `brevo-mail.ts` (mail), `turnstile.ts` (Cloudflare Turnstile), `s3-file-store.ts` (the bucket), and `outbox-mail.ts`, which writes each message as a JSON file for development and the Playwright tests. Their tests run against local stub servers, or for the bucket a MinIO container (`startTestBucket()` in `src/lib/server/testing/minio.ts`); never call the real APIs from a test.
+- **Configuration**: environment variables, read in `src/lib/server/web.ts`. Mail goes through Brevo when `BREVO_API_KEY` and `MAIL_FROM` are set, otherwise to files in `MAIL_OUTBOX_DIR` (`pnpm dev`: open the newest file there to find your sign-in code). Turnstile is on only when `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are both set; Cloudflare's test keys are in `.env.example`. PDFs go to the bucket named by `S3_ENDPOINT`, `S3_REGION`, `S3_BUCKET`, `S3_ACCESS_KEY_ID` and `S3_SECRET_ACCESS_KEY`, all required. The built server refuses request bodies over `BODY_SIZE_LIMIT`, which the image sets to `60M` so a 50 MB PDF fits. Behind Cloudflare Tunnel set `ADDRESS_HEADER=cf-connecting-ip` so the rate limit per IP address sees the visitor's address, not the tunnel's.
 - **The signed-in Member**: `src/hooks.server.ts` resolves the session cookie into `event.locals.member` (a `Member` from Membership, or `null`) on every request. In a `load` or action, read `locals.member`; redirect to `/entrar` when it is `null` and the page needs a Member. The root layout passes `publicName` to every page.
+- **Documents**: `/publicar` publishes (Members only), `/documentos/<id>` is a Document's page, and `/documentos/<id>/pdf` and `/documentos/<id>/descargar` stream its PDF inline or as a download through `src/lib/server/pdf-response.ts`, only while it is Published. Never link or redirect to the bucket. `src/lib/document-labels.ts` writes Document Types and Academic Years in Spanish; an Academic Year is stored as the year it starts (2025 is 2025–26).
 - **Catalogue identities**: Universities, Degrees and Subjects are identified by the slug `id` the operator gives them in the catalogue file. Other contexts store that id.
 - **Worker entry point**: `src/worker.ts` runs `createWorker(...).runPass()` from `src/lib/server/worker/` every minute. New loops go in the pass.
 - **Image**: `Dockerfile`. The default command runs the web server; the worker Deployment runs `node build/worker.js`; migrations run with `node_modules/.bin/prisma migrate deploy`.
@@ -58,15 +59,31 @@ it('does the thing', async () => {
 
 `src/lib/server/worker/worker.integration.test.ts` is the worked example; `src/lib/server/contexts/membership/membership.integration.test.ts` shows signing a Member in with `FakeMail` and moving `FakeClock` past a time limit. One container per test file; tests in a file share it, so don't rely on an empty database between tests.
 
+To have a Published Document, load a Subject with `createAcademicCatalogue(db).load(...)` and publish through the entry point with a `FakeFileStore`. `makePdf()` in `src/lib/server/testing/pdfs` makes a valid one-page PDF (pass `author` and `creator` to fill them); `encryptedPdf()` gives an encrypted one:
+
+```ts
+const publishing = createDocumentPublishing({ db, files: new FakeFileStore(), clock, catalogue: createAcademicCatalogue(db) });
+const published = await publishing.publish({
+	contributorId: memberId, // any UUID; Document Publishing doesn't check it against Membership
+	sharingDeclared: true,
+	pdf: await makePdf(),
+	title: 'Apuntes', description: '', subjectId: 'gii-calculo', academicYear: 2025, documentType: 'notes'
+});
+```
+
+`src/lib/server/contexts/document-publishing/publishing.integration.test.ts` is the worked example.
+
 ## Writing a Playwright test
 
 Name it `e2e/*.e2e.ts`. The worker runs its first pass as the server starts, so wait for what it copies into Discovery with `expect(...).toPass()` rather than assuming it is there. Data every test needs at start goes in `e2e/serve.ts`.
 
-To sign in, go through `/entrar` and take the code with `signInCodeSentTo(email)` from `e2e/outbox.ts`, which reads the mail the server wrote to its outbox folder. Use a new address and Public Name in each test (for example with `Date.now()`), since tests share the database. Set `E2E_PORT` to run the tests on a port other than 4173, for example when several checkouts run them at once.
+To sign in, call `openAccount(page)` from `e2e/member.ts`: it opens an account with a new address and Public Name and leaves the page signed in. It goes through `/entrar` and takes the code with `signInCodeSentTo(email)` from `e2e/outbox.ts`, which reads the mail the server wrote to its outbox folder. `e2e/publish.e2e.ts` publishes a Document through `/publicar`. Use a new address and Public Name in each test (for example with `Date.now()`), since tests share the database. Set `E2E_PORT` to run the tests on a port other than 4173, for example when several checkouts run them at once.
 
 ## Surprises
 
 - SvelteKit 3 uses Node subpath imports: `#lib/...` instead of `$lib/...`, and they need the file extension. Import a context from a route as `#lib/server/contexts/membership/index.ts`.
 - Prisma 7 has no URL in `schema.prisma`; it is in `prisma.config.ts`, which reads `DATABASE_URL`. The client talks to PostgreSQL through `@prisma/adapter-pg`.
 - `prisma` is a runtime dependency so the image can run migrations.
+- MinIO no longer publishes Docker images, and `minio/minio` can't be pulled. Tests, `e2e/serve.ts` and Compose use the community fork's build, `pgsty/minio`.
+- pdf-lib only reports encryption reliably when loaded with `ignoreEncryption: true` and then asked `isEncrypted`; loading an encrypted PDF otherwise can fail as if it were invalid.
 - The boundary test (`src/lib/server/contexts/boundaries.test.ts`) writes throwaway files into the context folders while it runs, because ESLint's type-aware parser and import resolver only work on files that exist. If a run is killed, delete any `__boundaries-test-*` files it left behind.

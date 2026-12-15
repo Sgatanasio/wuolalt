@@ -161,7 +161,11 @@ describe('publishing a Document', () => {
 	it.each([
 		['a blank title', { title: '   ' }, 'title-required'],
 		['a title over 200 characters', { title: 'a'.repeat(201) }, 'title-too-long'],
-		['a description over 5000 characters', { description: 'a'.repeat(5001) }, 'description-too-long'],
+		[
+			'a description over 5000 characters',
+			{ description: 'a'.repeat(5001) },
+			'description-too-long'
+		],
 		['an unknown Document Type', { documentType: 'novel' }, 'unknown-document-type'],
 		['an Academic Year that has not started', { academicYear: 2027 }, 'invalid-academic-year'],
 		['an Academic Year before 2000', { academicYear: 1999 }, 'invalid-academic-year']

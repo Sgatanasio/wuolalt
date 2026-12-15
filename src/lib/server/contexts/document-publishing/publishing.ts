@@ -43,13 +43,10 @@ type DetailsRefusal =
 	| 'invalid-academic-year';
 
 export type PublishRefusal =
-	| 'no-member'
-	| 'no-sharing-declaration'
-	| 'unknown-subject'
-	| DetailsRefusal
-	| PdfRefusal;
+	'no-member' | 'no-sharing-declaration' | 'unknown-subject' | DetailsRefusal | PdfRefusal;
 
-export type PublishResult = { ok: true; documentId: string } | { ok: false; reason: PublishRefusal };
+export type PublishResult =
+	{ ok: true; documentId: string } | { ok: false; reason: PublishRefusal };
 
 /** A Published Document's details. */
 export interface PublishedDocument {

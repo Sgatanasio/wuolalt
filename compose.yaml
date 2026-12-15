@@ -1,4 +1,5 @@
-# Local development database. `docker compose up -d`, then `pnpm db:migrate`.
+# Local development: the database and a MinIO bucket standing in for Scaleway.
+# `docker compose up -d`, then `pnpm db:migrate`.
 services:
   postgres:
     image: postgres:17-alpine
@@ -10,5 +11,18 @@ services:
       - '5432:5432'
     volumes:
       - postgres:/var/lib/postgresql/data
+  # MinIO no longer publishes images; this is the community fork's build of it. The folder
+  # made before it starts becomes the bucket "wuolalt".
+  minio:
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    entrypoint: ['sh', '-c', 'mkdir -p /data/wuolalt && exec minio server /data']
+    environment:
+      MINIO_ROOT_USER: wuolalt
+      MINIO_ROOT_PASSWORD: wuolalt-dev
+    ports:
+      - '9000:9000'
+    volumes:
+      - minio:/data
 volumes:
   postgres:
+  minio:

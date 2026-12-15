@@ -45,7 +45,9 @@
 	</dl>
 
 	<p>
-		<a href={resolve('/documentos/[id]/pdf', { id: data.document.id })} target="_blank">Ver el PDF</a>
+		<a href={resolve('/documentos/[id]/pdf', { id: data.document.id })} target="_blank">
+			Ver el PDF
+		</a>
 		·
 		<a href={resolve('/documentos/[id]/descargar', { id: data.document.id })}>Descargar</a>
 	</p>
