@@ -49,10 +49,10 @@ test('a Contributor finds their Document in their list and corrects it', async (
 });
 
 test("another Member can't correct someone else's Document", async ({ browser }) => {
-	const owner = await browser.newPage();
-	await openAccount(owner);
-	await publish(owner, `Apuntes ajenos ${Date.now()}`);
-	const documentUrl = owner.url();
+	const contributor = await browser.newPage();
+	await openAccount(contributor);
+	await publish(contributor, `Apuntes ajenos ${Date.now()}`);
+	const documentUrl = contributor.url();
 
 	const other = await browser.newPage();
 	await openAccount(other);
