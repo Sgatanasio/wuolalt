@@ -44,13 +44,21 @@ export class FakeMail implements Mail {
 
 export class FakeFileStore implements FileStore {
 	readonly files = new Map<string, Uint8Array>();
+	/** While `true`, every call fails as if the bucket were unreachable. */
+	failing = false;
+
+	#unreachable(): Promise<never> {
+		return Promise.reject(new Error('the file store is unreachable'));
+	}
 
 	put(key: string, bytes: Uint8Array): Promise<void> {
+		if (this.failing) return this.#unreachable();
 		this.files.set(key, bytes.slice());
 		return Promise.resolve();
 	}
 
 	stream(key: string): Promise<ReadableStream<Uint8Array> | null> {
+		if (this.failing) return this.#unreachable();
 		const bytes = this.files.get(key);
 		if (!bytes) return Promise.resolve(null);
 		const copy = bytes.slice();
@@ -65,6 +73,7 @@ export class FakeFileStore implements FileStore {
 	}
 
 	delete(key: string): Promise<void> {
+		if (this.failing) return this.#unreachable();
 		this.files.delete(key);
 		return Promise.resolve();
 	}

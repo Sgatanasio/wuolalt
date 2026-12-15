@@ -3,6 +3,7 @@ import { createAcademicCatalogue } from '../academic-catalogue';
 import { startTestDatabase, type TestDatabase } from '../../testing/database';
 import { FakeClock, FakeFileStore } from '../../testing/fakes';
 import { makePdf } from '../../testing/pdfs';
+import { createErasureFile } from '../../erasure';
 import { createDocumentPublishing } from './index';
 
 let database: TestDatabase;
@@ -81,11 +82,46 @@ describe('a Contributor withdrawing their Document', () => {
 	it('erases its PDF from the file store', async () => {
 		const { files, publishing } = setUp();
 		const id = await publishOne(publishing);
-		expect(files.files.size).toBe(1);
+		expect(files.files.has(`documents/${id}.pdf`)).toBe(true);
 
 		await publishing.withdraw({ documentId: id, contributorId: MEMBER });
 
-		expect(files.files.size).toBe(0);
+		expect(files.files.has(`documents/${id}.pdf`)).toBe(false);
+	});
+
+	it("appends the Document's identity alone to the erasure file", async () => {
+		const { clock, files, publishing } = setUp();
+		const id = await publishOne(publishing);
+		clock.advance(60_000);
+
+		await publishing.withdraw({ documentId: id, contributorId: MEMBER });
+
+		const erasures = createErasureFile({ db: database.db, files, clock });
+		expect(await erasures.entries()).toEqual([
+			{ kind: 'document', id, at: new Date('2026-03-01T10:01:00Z') }
+		]);
+	});
+
+	it('takes effect at once even when the file store is down, and the PDF is erased later', async () => {
+		const { clock, files, publishing } = setUp();
+		const id = await publishOne(publishing);
+		files.failing = true;
+
+		await expect(publishing.withdraw({ documentId: id, contributorId: MEMBER })).resolves.toEqual({
+			ok: true
+		});
+		expect(await publishing.document(id)).toMatchObject({ state: 'withdrawn' });
+		expect(files.files.has(`documents/${id}.pdf`)).toBe(true);
+
+		files.failing = false;
+		clock.advance(60_000);
+		await publishing.finishErasures();
+
+		expect(files.files.has(`documents/${id}.pdf`)).toBe(false);
+		const erasures = createErasureFile({ db: database.db, files, clock });
+		expect(await erasures.entries()).toEqual([
+			{ kind: 'document', id, at: new Date('2026-03-01T10:01:00Z') }
+		]);
 	});
 
 	it('is refused to anyone but its Contributor, and leaves the Document Published', async () => {

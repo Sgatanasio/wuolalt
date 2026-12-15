@@ -3,6 +3,7 @@
 import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { FileStore } from '../../ports/file-store';
+import { createErasureFile } from '../../erasure';
 
 export interface WithdrawalDependencies {
 	db: Database;
@@ -57,17 +58,42 @@ export async function withdrawDocument(
 		});
 		return { ok: true };
 	});
-	if (result.ok) await finishErasure(dependencies, documentId);
+	if (result.ok) {
+		// The withdrawal has taken effect. If the bucket can't be reached now, the worker's
+		// next pass finishes the erasure (`finishErasures`).
+		await finishErasure(dependencies, documentId).catch(() => {
+			console.error('withdrawal: erasure left for the worker');
+		});
+	}
 	return result;
 }
 
 /**
- * Erases what a Withdrawn Document left outside its row: its PDF. The row keeps its file key
- * until this is done, so a failure here is retried by `finishErasures`.
+ * Erases what a Withdrawn Document left outside its row: it records the identity in the
+ * erasure file (ADR-0009), then erases the PDF. The row keeps its file key until both are
+ * done, so a failure is retried, and a late one is visible.
  */
-async function finishErasure({ db, files }: WithdrawalDependencies, documentId: string) {
+async function finishErasure(dependencies: WithdrawalDependencies, documentId: string) {
+	const { db, files } = dependencies;
 	const row = await db.document.findUnique({ where: { id: documentId } });
 	if (row?.state !== 'withdrawn' || row.fileKey === null) return;
+	await createErasureFile(dependencies).append({ kind: 'document', id: documentId });
 	await files.delete(row.fileKey);
 	await db.document.update({ where: { id: documentId }, data: { fileKey: null } });
+}
+
+/**
+ * Finishes every erasure a withdrawal left unfinished. Tries each one, then fails if any
+ * failed, so the worker raises an alert.
+ */
+export async function finishErasures(dependencies: WithdrawalDependencies): Promise<void> {
+	const pending = await dependencies.db.document.findMany({
+		where: { state: 'withdrawn', fileKey: { not: null } },
+		select: { id: true }
+	});
+	const results = await Promise.allSettled(
+		pending.map(({ id }) => finishErasure(dependencies, id))
+	);
+	if (results.some((result) => result.status === 'rejected'))
+		throw new Error('some erasures could not be finished');
 }

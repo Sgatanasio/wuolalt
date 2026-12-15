@@ -6,7 +6,12 @@ import type { FileStore } from '../../ports/file-store';
 import type { AcademicCatalogue } from '../academic-catalogue';
 import { createDocumentListing, toDocumentState } from './listing';
 import { preparePdf, type PdfRefusal } from './pdf';
-import { withdrawDocument, type Withdrawer, type WithdrawResult } from './withdrawal';
+import {
+	finishErasures,
+	withdrawDocument,
+	type Withdrawer,
+	type WithdrawResult
+} from './withdrawal';
 
 export interface DocumentPublishingDependencies {
 	db: Database;
@@ -172,6 +177,11 @@ export function createDocumentPublishing({
 			return await withdrawDocument({ db, files, clock }, request.documentId, {
 				contributorId: request.contributorId
 			});
+		},
+
+		/** Erases the PDFs that withdrawals couldn't erase at once. The worker runs it each pass. */
+		async finishErasures(): Promise<void> {
+			await finishErasures({ db, files, clock });
 		},
 
 		/** A Published Document's PDF to stream, or `null` when it isn't Published. */
