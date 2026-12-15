@@ -4,7 +4,10 @@ import { createDatabase, type Database } from './db';
 import { createAcademicCatalogue } from './contexts/academic-catalogue';
 import { createDiscovery } from './contexts/discovery';
 import { createMembership } from './contexts/membership';
+import { createDocumentPublishing } from './contexts/document-publishing';
 import { createBrevoMail } from './adapters/brevo-mail';
+import { createS3FileStore } from './adapters/s3-file-store';
+import type { FileStore } from './ports/file-store';
 import { createOutboxMail } from './adapters/outbox-mail';
 import { createTurnstile, type Turnstile } from './adapters/turnstile';
 import type { Mail } from './ports/mail';
@@ -70,4 +73,39 @@ export function turnstile(): Turnstile {
 		);
 	}
 	return human;
+}
+
+let files: FileStore | undefined;
+
+/** The bucket over the S3 API: Scaleway in production, MinIO in development and tests. */
+function fileStore(): FileStore {
+	if (!files) {
+		const { S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY } =
+			process.env;
+		if (!S3_ENDPOINT || !S3_REGION || !S3_BUCKET || !S3_ACCESS_KEY_ID || !S3_SECRET_ACCESS_KEY)
+			throw new Error(
+				'Set S3_ENDPOINT, S3_REGION, S3_BUCKET, S3_ACCESS_KEY_ID and S3_SECRET_ACCESS_KEY'
+			);
+		files = createS3FileStore({
+			endpoint: S3_ENDPOINT,
+			region: S3_REGION,
+			bucket: S3_BUCKET,
+			accessKeyId: S3_ACCESS_KEY_ID,
+			secretAccessKey: S3_SECRET_ACCESS_KEY
+		});
+	}
+	return files;
+}
+
+export function catalogue() {
+	return createAcademicCatalogue(database());
+}
+
+export function documentPublishing() {
+	return createDocumentPublishing({
+		db: database(),
+		files: fileStore(),
+		clock: systemClock,
+		catalogue: catalogue()
+	});
 }
