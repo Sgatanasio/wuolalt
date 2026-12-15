@@ -55,7 +55,7 @@ it('does the thing', async () => {
 
 ## Surprises
 
-- SvelteKit 3 uses Node subpath imports: `#lib/...` instead of `$lib/...`.
+- SvelteKit 3 uses Node subpath imports: `#lib/...` instead of `$lib/...`, and they need the file extension. Import a context from a route as `#lib/server/contexts/membership/index.ts`.
 - Prisma 7 has no URL in `schema.prisma`; it is in `prisma.config.ts`, which reads `DATABASE_URL`. The client talks to PostgreSQL through `@prisma/adapter-pg`.
 - `prisma` is a runtime dependency so the image can run migrations.
 - The boundary test (`src/lib/server/contexts/boundaries.test.ts`) writes throwaway files into the context folders while it runs, because ESLint's type-aware parser and import resolver only work on files that exist. If a run is killed, delete any `__boundaries-test-*` files it left behind.

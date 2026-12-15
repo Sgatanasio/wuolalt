@@ -70,7 +70,7 @@ describe('context boundaries', () => {
 	it("refuses code outside the contexts importing a context's internals", async () => {
 		const errors = await boundaryErrors(
 			'src/routes/__boundaries-test__/+page.server.ts',
-			`import { x } from '#lib/server/contexts/membership/${INTERNAL}';\nexport const y = x;\n`
+			`import { x } from '#lib/server/contexts/membership/${INTERNAL}.ts';\nexport const y = x;\n`
 		);
 
 		expect(errors).toHaveLength(1);
