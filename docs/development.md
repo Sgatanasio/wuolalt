@@ -30,6 +30,9 @@ CI (`.github/workflows/ci.yml`) runs the same commands, then builds the Docker i
 - **Ports**: `src/lib/server/ports/` holds the interfaces for the file store, mail, clock and alerts. Code takes them as arguments; it never calls `new Date()` or a provider directly. Alerts carry a fixed code, never content.
 - **Fakes**: `src/lib/server/testing/fakes.ts` has an in-memory fake of each port (`FakeClock`, `FakeMail`, `FakeFileStore`, `FakeAlerts`). Each records what it was given in a public field.
 - **Web entry point**: SvelteKit, `src/routes/`. The site is in Spanish (`<html lang="es">`). Routes get the database and contexts from `src/lib/server/web.ts`, which creates one client per process on first use. Readers browse `/universidades/<id>`, `/grados/<id>` and `/asignaturas/<id>`, keyed by the catalogue file's identities.
+- **Adapters**: `src/lib/server/adapters/` holds the production side of the ports and other outside services: `brevo-mail.ts` (mail), `turnstile.ts` (Cloudflare Turnstile), and `outbox-mail.ts`, which writes each message as a JSON file for development and the Playwright tests. Their tests run against local stub servers; never call the real APIs from a test.
+- **Configuration**: environment variables, read in `src/lib/server/web.ts`. Mail goes through Brevo when `BREVO_API_KEY` and `MAIL_FROM` are set, otherwise to files in `MAIL_OUTBOX_DIR` (`pnpm dev`: open the newest file there to find your sign-in code). Turnstile is on only when `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET_KEY` are both set; Cloudflare's test keys are in `.env.example`. Behind Cloudflare Tunnel set `ADDRESS_HEADER=cf-connecting-ip` so the rate limit per IP address sees the visitor's address, not the tunnel's.
+- **The signed-in Member**: `src/hooks.server.ts` resolves the session cookie into `event.locals.member` (a `Member` from Membership, or `null`) on every request. In a `load` or action, read `locals.member`; redirect to `/entrar` when it is `null` and the page needs a Member. The root layout passes `publicName` to every page.
 - **Catalogue identities**: Universities, Degrees and Subjects are identified by the slug `id` the operator gives them in the catalogue file. Other contexts store that id.
 - **Worker entry point**: `src/worker.ts` runs `createWorker(...).runPass()` from `src/lib/server/worker/` every minute. New loops go in the pass.
 - **Image**: `Dockerfile`. The default command runs the web server; the worker Deployment runs `node build/worker.js`; migrations run with `node_modules/.bin/prisma migrate deploy`.
@@ -53,11 +56,13 @@ it('does the thing', async () => {
 });
 ```
 
-`src/lib/server/worker/worker.integration.test.ts` is the worked example. One container per test file; tests in a file share it, so don't rely on an empty database between tests.
+`src/lib/server/worker/worker.integration.test.ts` is the worked example; `src/lib/server/contexts/membership/membership.integration.test.ts` shows signing a Member in with `FakeMail` and moving `FakeClock` past a time limit. One container per test file; tests in a file share it, so don't rely on an empty database between tests.
 
 ## Writing a Playwright test
 
 Name it `e2e/*.e2e.ts`. The worker runs its first pass as the server starts, so wait for what it copies into Discovery with `expect(...).toPass()` rather than assuming it is there. Data every test needs at start goes in `e2e/serve.ts`.
+
+To sign in, go through `/entrar` and take the code with `signInCodeSentTo(email)` from `e2e/outbox.ts`, which reads the mail the server wrote to its outbox folder. Use a new address and Public Name in each test (for example with `Date.now()`), since tests share the database. Set `E2E_PORT` to run the tests on a port other than 4173, for example when several checkouts run them at once.
 
 ## Surprises
 

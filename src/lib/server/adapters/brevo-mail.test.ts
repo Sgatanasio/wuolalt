@@ -12,7 +12,9 @@ interface Received {
 }
 
 let server: Server | undefined;
-afterEach(() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve())));
+afterEach(
+	() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()))
+);
 
 /** Starts a stub of Brevo that answers every request with `status` and `body`. */
 async function stubBrevo(status: number, body: unknown) {
@@ -45,7 +47,9 @@ const message = {
 describe('the Brevo mail adapter', () => {
 	it('sends a plain-text transactional email with the API key', async () => {
 		// Brevo answers 201 with the message's id (POST /v3/smtp/email).
-		const brevo = await stubBrevo(201, { messageId: '<201912161452.12345678@smtp-relay.mailin.fr>' });
+		const brevo = await stubBrevo(201, {
+			messageId: '<201912161452.12345678@smtp-relay.mailin.fr>'
+		});
 		const mail = createBrevoMail({
 			apiKey: 'xkeysib-test',
 			sender: { email: 'no-responder@wuolalt.example', name: 'wuolalt' },
@@ -70,7 +74,10 @@ describe('the Brevo mail adapter', () => {
 
 	it('fails when Brevo refuses the message, without quoting the message or the address', async () => {
 		// Brevo's documented error shape: { code, message }.
-		const brevo = await stubBrevo(400, { code: 'invalid_parameter', message: 'email is not valid' });
+		const brevo = await stubBrevo(400, {
+			code: 'invalid_parameter',
+			message: 'email is not valid'
+		});
 		const mail = createBrevoMail({
 			apiKey: 'xkeysib-test',
 			sender: { email: 'no-responder@wuolalt.example', name: 'wuolalt' },

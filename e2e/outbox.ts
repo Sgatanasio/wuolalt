@@ -16,7 +16,9 @@ export async function lastMessageTo(to: string): Promise<OutboxMessage> {
 	for (let tries = 0; tries < 50; tries++) {
 		const files = (await readdir(OUTBOX_DIR).catch(() => [])).sort().reverse();
 		for (const file of files) {
-			const message = JSON.parse(await readFile(path.join(OUTBOX_DIR, file), 'utf8')) as OutboxMessage;
+			const message = JSON.parse(
+				await readFile(path.join(OUTBOX_DIR, file), 'utf8')
+			) as OutboxMessage;
 			if (message.to === to) return message;
 		}
 		await new Promise((resolve) => setTimeout(resolve, 200));

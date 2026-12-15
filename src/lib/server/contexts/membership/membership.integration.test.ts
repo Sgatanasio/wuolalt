@@ -183,9 +183,7 @@ describe('signing in', () => {
 		expect(
 			await membership.signIn({ email: second, code, publicName: taken.toUpperCase() })
 		).toEqual({ ok: false, reason: 'public-name-taken' });
-		expect((await membership.signIn({ email: second, code, publicName: newName() })).ok).toBe(
-			true
-		);
+		expect((await membership.signIn({ email: second, code, publicName: newName() })).ok).toBe(true);
 	});
 
 	it('refuses a blank Public Name or one longer than 40 characters', async () => {

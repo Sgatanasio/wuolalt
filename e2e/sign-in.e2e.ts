@@ -16,10 +16,9 @@ test('a student opens an account with the emailed code, then signs out', async (
 
 	await expect(page.getByText('Tu nombre público no se podrá cambiar nunca')).toBeVisible();
 	await expect(page.getByText(/si pierdes el acceso a tu correo/i)).toBeVisible();
-	await expect(page.getByRole('main').getByRole('link', { name: 'aviso de privacidad' })).toHaveAttribute(
-		'href',
-		'/privacidad'
-	);
+	await expect(
+		page.getByRole('main').getByRole('link', { name: 'aviso de privacidad' })
+	).toHaveAttribute('href', '/privacidad');
 	await page.getByLabel('Nombre público').fill(publicName);
 	await page.getByRole('button', { name: 'Abrir mi cuenta' }).click();
 

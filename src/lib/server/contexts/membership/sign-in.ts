@@ -21,8 +21,7 @@ const CODES_PER_IP_AN_HOUR = 10;
 const WRONG_CODES_ALLOWED = 5;
 
 export type RequestCodeResult =
-	| { ok: true }
-	| { ok: false; reason: 'not-uco' | 'rate-limited' | 'mail-failed' };
+	{ ok: true } | { ok: false; reason: 'not-uco' | 'rate-limited' | 'mail-failed' };
 
 export interface Session {
 	/** The secret to keep in the cookie. Only its hash is stored. */

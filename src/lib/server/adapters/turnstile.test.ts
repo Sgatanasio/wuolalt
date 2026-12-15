@@ -5,7 +5,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { createTurnstile, TURNSTILE_TEST_KEYS } from './turnstile';
 
 let server: Server | undefined;
-afterEach(() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve())));
+afterEach(
+	() => new Promise<void>((resolve) => (server ? server.close(() => resolve()) : resolve()))
+);
 
 /** A stub of siteverify that passes only the always-pass test secret, as Cloudflare does. */
 async function stubSiteverify() {

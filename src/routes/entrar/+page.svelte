@@ -23,19 +23,13 @@
 
 	{#if step === 'email'}
 		<p>
-			Te enviaremos un código por correo. No hace falta contraseña: si es la primera vez, abrirás
-			tu cuenta.
+			Te enviaremos un código por correo. No hace falta contraseña: si es la primera vez, abrirás tu
+			cuenta.
 		</p>
 		<form method="POST" action="?/codigo">
 			<label>
 				Correo @uco.es
-				<input
-					name="email"
-					type="email"
-					autocomplete="email"
-					required
-					value={form?.email ?? ''}
-				/>
+				<input name="email" type="email" autocomplete="email" required value={form?.email ?? ''} />
 			</label>
 			{#if data.turnstileSiteKey}
 				<div class="cf-turnstile" data-sitekey={data.turnstileSiteKey}></div>

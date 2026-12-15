@@ -8,7 +8,8 @@ const REFUSALS = {
 	'not-uco': 'Por ahora solo se pueden abrir cuentas con una dirección @uco.es.',
 	'rate-limited':
 		'Se han pedido demasiados códigos para esta dirección o desde esta conexión. Espera una hora y vuelve a pedirlo.',
-	'mail-failed': 'No hemos podido enviar el correo con tu código. Inténtalo de nuevo en unos minutos.',
+	'mail-failed':
+		'No hemos podido enviar el correo con tu código. Inténtalo de nuevo en unos minutos.',
 	'not-human': 'No hemos podido comprobar que no eres un robot. Inténtalo de nuevo.',
 	'invalid-code': 'El código no es válido o ha caducado. Revisa el correo o pide uno nuevo.',
 	'public-name-taken': 'Ese nombre público ya lo usa otra persona. Elige otro.',
