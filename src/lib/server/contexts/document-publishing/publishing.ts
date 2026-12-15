@@ -169,7 +169,7 @@ export function createDocumentPublishing({
 		/** Withdraws a Document for good (ADR-0001). Only its Contributor may. */
 		async withdraw(request: { documentId: string } & Withdrawer): Promise<WithdrawResult> {
 			if (!IDENTITY.test(request.documentId)) return { ok: false, reason: 'not-found' };
-			return await withdrawDocument({ db, clock }, request.documentId, {
+			return await withdrawDocument({ db, files, clock }, request.documentId, {
 				contributorId: request.contributorId
 			});
 		},

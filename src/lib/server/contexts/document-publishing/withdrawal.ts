@@ -2,6 +2,13 @@
 // same transaction that makes it Withdrawn, so the link and the PDF stop at once.
 import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
+import type { FileStore } from '../../ports/file-store';
+
+export interface WithdrawalDependencies {
+	db: Database;
+	files: FileStore;
+	clock: Clock;
+}
 
 export type WithdrawalRefusal = 'not-found' | 'not-contributor' | 'already-withdrawn';
 
@@ -20,11 +27,12 @@ interface LockedDocument {
  * waiting on it finds it Withdrawn and is refused, and two withdrawals can't both succeed.
  */
 export async function withdrawDocument(
-	{ db, clock }: { db: Database; clock: Clock },
+	dependencies: WithdrawalDependencies,
 	documentId: string,
 	by: Withdrawer
 ): Promise<WithdrawResult> {
-	return await db.$transaction(async (tx) => {
+	const { db, clock } = dependencies;
+	const result = await db.$transaction(async (tx): Promise<WithdrawResult> => {
 		const [row] = await tx.$queryRaw<LockedDocument[]>`
 			SELECT state, contributor_id FROM document_publishing.document
 			WHERE id = ${documentId}::uuid FOR UPDATE`;
@@ -49,4 +57,17 @@ export async function withdrawDocument(
 		});
 		return { ok: true };
 	});
+	if (result.ok) await finishErasure(dependencies, documentId);
+	return result;
+}
+
+/**
+ * Erases what a Withdrawn Document left outside its row: its PDF. The row keeps its file key
+ * until this is done, so a failure here is retried by `finishErasures`.
+ */
+async function finishErasure({ db, files }: WithdrawalDependencies, documentId: string) {
+	const row = await db.document.findUnique({ where: { id: documentId } });
+	if (row?.state !== 'withdrawn' || row.fileKey === null) return;
+	await files.delete(row.fileKey);
+	await db.document.update({ where: { id: documentId }, data: { fileKey: null } });
 }

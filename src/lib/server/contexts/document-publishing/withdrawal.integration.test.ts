@@ -77,4 +77,66 @@ describe('a Contributor withdrawing their Document', () => {
 		});
 		expect(await publishing.openPdf(id)).toBeNull();
 	});
+
+	it('erases its PDF from the file store', async () => {
+		const { files, publishing } = setUp();
+		const id = await publishOne(publishing);
+		expect(files.files.size).toBe(1);
+
+		await publishing.withdraw({ documentId: id, contributorId: MEMBER });
+
+		expect(files.files.size).toBe(0);
+	});
+
+	it('is refused to anyone but its Contributor, and leaves the Document Published', async () => {
+		const { publishing } = setUp();
+		const id = await publishOne(publishing);
+
+		expect(await publishing.withdraw({ documentId: id, contributorId: SOMEONE_ELSE })).toEqual({
+			ok: false,
+			reason: 'not-contributor'
+		});
+		expect(await publishing.document(id)).toMatchObject({ state: 'published' });
+		expect(await publishing.openPdf(id)).not.toBeNull();
+	});
+
+	it('is refused for a Document that does not exist', async () => {
+		const { publishing } = setUp();
+		for (const documentId of ['00000000-0000-4000-8000-00000000ffff', 'not-an-identity'])
+			expect(await publishing.withdraw({ documentId, contributorId: MEMBER })).toEqual({
+				ok: false,
+				reason: 'not-found'
+			});
+	});
+});
+
+describe('a Withdrawn Document', () => {
+	it('can not be withdrawn again', async () => {
+		const { clock, publishing } = setUp();
+		const id = await publishOne(publishing);
+		await publishing.withdraw({ documentId: id, contributorId: MEMBER });
+		clock.advance(60_000);
+
+		expect(await publishing.withdraw({ documentId: id, contributorId: MEMBER })).toEqual({
+			ok: false,
+			reason: 'already-withdrawn'
+		});
+		expect(await publishing.document(id)).toMatchObject({
+			withdrawnAt: new Date('2026-03-01T10:00:00Z')
+		});
+	});
+
+	it('never becomes Published again, even if something writes to its row', async () => {
+		const { publishing } = setUp();
+		const id = await publishOne(publishing);
+		await publishing.withdraw({ documentId: id, contributorId: MEMBER });
+
+		await expect(
+			database.db.document.update({
+				where: { id },
+				data: { state: 'published', withdrawnAt: null }
+			})
+		).rejects.toThrow();
+		expect(await publishing.document(id)).toMatchObject({ state: 'withdrawn' });
+	});
 });
