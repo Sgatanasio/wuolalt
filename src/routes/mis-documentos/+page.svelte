@@ -30,4 +30,6 @@
 			{/each}
 		</ul>
 	{/if}
+
+	<p><a href={resolve('/cuenta/cerrar')}>Cerrar mi cuenta</a></p>
 </main>

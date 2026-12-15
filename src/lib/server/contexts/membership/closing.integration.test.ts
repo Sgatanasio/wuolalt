@@ -4,7 +4,12 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestDatabase, type TestDatabase } from '../../testing/database';
 import { FakeClock, FakeFileStore, FakeMail } from '../../testing/fakes';
 import { createErasureFile } from '../../erasure';
-import { LOG_ERASURE_RETRY_MS, createMembership, createOpenAccounts, createPublicNames } from './index';
+import {
+	LOG_ERASURE_RETRY_MS,
+	createMembership,
+	createOpenAccounts,
+	createPublicNames
+} from './index';
 
 let database: TestDatabase;
 beforeAll(async () => (database = await startTestDatabase()));
@@ -64,9 +69,9 @@ describe('closing an account', () => {
 		expect(await membership.memberForSession(account.token)).toBeNull();
 		expect(await membership.publicNameOf(account.member.id)).toBeNull();
 		expect(await membership.accountExists(account.member.id)).toBe(false);
-		expect(
-			await createPublicNames(database.db).publicNamesOf([account.member.id])
-		).toEqual(new Map());
+		expect(await createPublicNames(database.db).publicNamesOf([account.member.id])).toEqual(
+			new Map()
+		);
 	});
 
 	it('erases a code the Member had asked for and not used', async () => {

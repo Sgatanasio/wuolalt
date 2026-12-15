@@ -60,7 +60,13 @@ describe('worker pass', () => {
 	it('finishes a pass without alerting when the database is up', async () => {
 		const alerts = new FakeAlerts();
 		const clock = new FakeClock('2026-03-01T10:00:00Z');
-		const worker = createWorker({ db: database.db, files: new FakeFileStore(), mail: new FakeMail(), clock, alerts });
+		const worker = createWorker({
+			db: database.db,
+			files: new FakeFileStore(),
+			mail: new FakeMail(),
+			clock,
+			alerts
+		});
 
 		const pass = await worker.runPass();
 
@@ -156,7 +162,13 @@ describe('worker pass', () => {
 	it('raises an alert with no content when an erasure can not be finished', async () => {
 		const alerts = new FakeAlerts();
 		const files = new FakeFileStore();
-		const worker = createWorker({ db: database.db, files, mail: new FakeMail(), clock: new FakeClock(), alerts });
+		const worker = createWorker({
+			db: database.db,
+			files,
+			mail: new FakeMail(),
+			clock: new FakeClock(),
+			alerts
+		});
 		const publishing = createDocumentPublishing({
 			db: database.db,
 			files,
@@ -216,7 +228,20 @@ describe('worker pass', () => {
 				if (!published.ok) throw new Error(published.reason);
 				return published.documentId;
 			};
-			return { clock, files, mail, alerts, membership, publishing, worker, discovery, member, publicName, email, publish };
+			return {
+				clock,
+				files,
+				mail,
+				alerts,
+				membership,
+				publishing,
+				worker,
+				discovery,
+				member,
+				publicName,
+				email,
+				publish
+			};
 		}
 
 		it("leaves the Contributor's Documents Published with no Contributor, in Publishing and in Discovery", async () => {

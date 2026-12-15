@@ -30,6 +30,11 @@
 		</li>
 	</ul>
 	<p>
+		Cuando pides un código de acceso, guardamos durante una hora una huella (hash) de tu dirección
+		de correo y otra de tu dirección IP, para limitar cuántos códigos se piden por hora. Pasada la
+		hora se borran.
+	</p>
+	<p>
 		De cada documento que publicas guardamos el PDF y los datos que escribes: título, descripción,
 		asignatura, curso académico y tipo de documento. Antes de publicarlo quitamos del PDF los campos
 		de autor y creador.
@@ -85,6 +90,7 @@
 		nombre público queda libre. Tus documentos siguen publicados sin autor, y ya no podrás
 		retirarlos: retira antes los que quieras. Todo lo que te relaciona con ellos se borra en un
 		plazo máximo de 24 horas, copias de seguridad incluidas. Los registros de Brevo siguen su propio
-		plazo de hasta 72 horas.
+		plazo de hasta 72 horas. Si Brevo no atiende la petición de borrado al momento, la repetimos
+		durante un máximo de 24 horas, y solo para eso guardamos tu correo ese tiempo.
 	</p>
 </main>

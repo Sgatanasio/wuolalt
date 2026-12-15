@@ -28,3 +28,12 @@ test('the privacy notice states the 24-hour erasure promise and Brevo’s own er
 	await expect(page.getByText(/en un plazo máximo de 24 horas/).first()).toBeVisible();
 	await expect(page.getByText(/hasta 72 horas/)).toBeVisible();
 });
+
+test('the privacy notice says the hashes kept for the sign-in rate limits last one hour', async ({
+	page
+}) => {
+	await page.goto('/privacidad');
+
+	await expect(page.getByText(/guardamos durante una hora una huella \(hash\)/)).toBeVisible();
+	await expect(page.getByText(/dirección IP, para limitar cuántos códigos/)).toBeVisible();
+});
