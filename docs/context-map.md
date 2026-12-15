@@ -56,11 +56,11 @@ A Published Document's Subject must exist at every moment, so a removal can neve
 - **The Download Count** is a separate tally for each Document, outside the aggregate. It may lag or miss a few, and is erased shortly after withdrawal.
 - **The sharing declaration** is a condition for publishing and is not stored.
 
-## Events between contexts
+## Changes other contexts notice
 
-An event is announced only when another context has to react to it.
+A change is noticed by another context only when that context has to react to it. Nothing is announced: the reacting context finds the change by re-reading what the owner holds now (ADR-0008).
 
-| Announced by | Event | Who reacts |
+| Happens in | Change | Who reacts |
 |---|---|---|
 | Document Publishing | **Document Published** | Discovery adds it |
 | Document Publishing | **Document Corrected** | Discovery updates it |
@@ -69,9 +69,9 @@ An event is announced only when another context has to react to it.
 | Useful Marks | **Useful Marks Changed** (a Document's number went up or down) | Discovery updates the order |
 | Academic Catalogue | **Catalogue Changed** (a University, Degree or Subject was added, corrected or removed) | Discovery updates it |
 
-Opening an account, blocking, unblocking, appointing an Administrator and downloading are not events: nobody has to react. Removing a Subject is announced, but ADR-0005 can't rely on that announcement.
+Opening an account, blocking, unblocking, appointing an Administrator and downloading are not noticed: nobody has to react. Removing a Subject is noticed too, but ADR-0005 can't rely on that.
 
-**Events carry identities, never content** (ADR-0006). They never hold a title, description, Public Name, email address, withdrawal reason, who a Document's Contributor is or who gave a mark.
+**Only identities are kept about a change** (ADR-0006). Anything that records a change, apart from the owner's own data, never holds a title, description, Public Name, email address, withdrawal reason, who a Document's Contributor is or who gave a mark.
 
 **How soon**
 
@@ -82,7 +82,7 @@ Opening an account, blocking, unblocking, appointing an Administrator and downlo
 
 - **Every erasure is finished within 24 hours**, including Discovery's copies, which are erased and not just hidden. One that isn't is a fault that whoever runs wuolalt is told about.
 - **Withdrawing and closing never wait** for another context to react. Until Discovery catches up, a freed Public Name may briefly appear on its former holder's Documents in search results.
-- **Withdrawn and closed always win.** Events may arrive late, twice or out of order, and never bring back a Document, a name or a mark. A mark given at the moment of withdrawal or closing is removed too. A Document Published as its Contributor's account closes stays Published with no Contributor.
+- **Withdrawn and closed always win.** A change may be noticed late, and nothing, including restoring a backup (ADR-0009), ever brings back a Document, a name or a mark. A mark given at the moment of withdrawal or closing is removed too. A Document Published as its Contributor's account closes stays Published with no Contributor.
 
 ## Generic capabilities
 
