@@ -47,3 +47,37 @@ model CatalogueSubject {
   @@map("subject")
   @@schema("academic_catalogue")
 }
+
+// Discovery's copy of the catalogue, rebuilt by its re-read pass (ADR-0008). It holds facts
+// owned by the Academic Catalogue, so it has no foreign keys into it.
+
+model DiscoveryUniversity {
+  id   String @id
+  name String
+
+  @@map("university")
+  @@schema("discovery")
+}
+
+model DiscoveryDegree {
+  id           String @id
+  universityId String @map("university_id")
+  code         String
+  name         String
+
+  @@index([universityId])
+  @@map("degree")
+  @@schema("discovery")
+}
+
+model DiscoverySubject {
+  id          String @id
+  degreeId    String @map("degree_id")
+  code        String
+  name        String
+  yearOfStudy Int?   @map("year_of_study")
+
+  @@index([degreeId])
+  @@map("subject")
+  @@schema("discovery")
+}
