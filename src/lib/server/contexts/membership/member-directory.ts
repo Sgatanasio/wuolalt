@@ -1,14 +1,13 @@
 // What other contexts and the operator need to know about a Member: whether they are an
 // Administrator, and where to write to them. Needs only the database.
 import type { Database } from '../../db';
-
-const MEMBER_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from '../../uuid';
 
 export function createMemberDirectory(db: Database) {
 	return {
 		/** Whether this person is an Administrator now. A closed account is not. */
 		async isAdministrator(memberId: string): Promise<boolean> {
-			if (!MEMBER_ID.test(memberId)) return false;
+			if (!isUuid(memberId)) return false;
 			const member = await db.member.findUnique({
 				where: { id: memberId },
 				select: { isAdministrator: true }
@@ -18,7 +17,7 @@ export function createMemberDirectory(db: Database) {
 
 		/** The Member's email address, or `null` when the account no longer exists. */
 		async emailOf(memberId: string): Promise<string | null> {
-			if (!MEMBER_ID.test(memberId)) return null;
+			if (!isUuid(memberId)) return null;
 			const member = await db.member.findUnique({
 				where: { id: memberId },
 				select: { email: true }

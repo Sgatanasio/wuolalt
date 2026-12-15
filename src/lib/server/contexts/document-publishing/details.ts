@@ -1,10 +1,9 @@
 // A Document's details as they are stored, and the rules they meet whether published or corrected.
-
-const IDENTITY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+import { isUuid } from '../../uuid';
 
 /** Whether this could be a Document's identity, so the database is not asked for one that can't. */
 export function isDocumentId(id: string): boolean {
-	return IDENTITY.test(id);
+	return isUuid(id);
 }
 
 export const DOCUMENT_TYPES = ['notes', 'solved-exam', 'exercises', 'formula-sheet'] as const;
