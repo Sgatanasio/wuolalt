@@ -7,3 +7,10 @@ bun.lockb
 
 # Miscellaneous
 /static/
+
+# Prose and agent files are written by hand
+*.md
+.agents/
+.claude/
+frontend-design/
+skills-lock.json

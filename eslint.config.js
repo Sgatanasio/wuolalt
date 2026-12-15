@@ -56,8 +56,7 @@ export default defineConfig(
 					policies: [
 						{
 							disallow: { to: { element: { type: 'context', fileInternalPath: '!index.ts' } } },
-							message:
-								'Import the {{ to.element.captured.name }} context only through its index.ts'
+							message: 'Import the {{ to.element.captured.name }} context only through its index.ts'
 						},
 						{ allow: { dependency: { relationship: { to: 'internal' } } } }
 					]
