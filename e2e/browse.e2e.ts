@@ -17,8 +17,10 @@ test('a reader browses from the University to a Subject with no Documents', asyn
 		'Sin curso asignado'
 	]);
 
-	await page.getByRole('link', { name: 'Estructuras de Datos' }).click();
-	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Estructuras de Datos');
+	// Sistemas Operativos is in e2e/catalogue.json for this test alone: no other test publishes
+	// into it or moves a Document there, so it stays empty whatever order the tests run in.
+	await page.getByRole('link', { name: 'Sistemas Operativos' }).click();
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sistemas Operativos');
 	await expect(
 		page.getByText('Todavía nadie ha compartido documentos de esta asignatura.')
 	).toBeVisible();

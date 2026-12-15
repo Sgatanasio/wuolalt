@@ -16,6 +16,12 @@
 							"name": "Estructuras de Datos",
 							"yearOfStudy": 2
 						},
+						{
+							"id": "gii-sistemas-operativos",
+							"code": "101420",
+							"name": "Sistemas Operativos",
+							"yearOfStudy": 2
+						},
 						{ "id": "gii-sistemas-inteligentes", "code": "101450", "name": "Sistemas Inteligentes" }
 					]
 				}
