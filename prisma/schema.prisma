@@ -66,6 +66,19 @@ model Session {
   @@schema("membership")
 }
 
+/// What a closed account still has to erase outside the database: its identity in the erasure
+/// file (`recorded`) and the email service's logs for `email`, which is set to `null` once they
+/// are erased, or after 24 hours at most. The row goes once both are done.
+model UnfinishedClosure {
+  memberId String   @id @map("member_id") @db.Uuid
+  email    String?
+  recorded Boolean  @default(false)
+  closedAt DateTime @map("closed_at") @db.Timestamptz(3)
+
+  @@map("unfinished_closure")
+  @@schema("membership")
+}
+
 // Academic Catalogue. Identities are the operator's slugs from the catalogue file.
 
 model CatalogueUniversity {

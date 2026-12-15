@@ -3,6 +3,8 @@
 // the files beside it (eslint-plugin-boundaries enforces this). Its tables live in its own
 // PostgreSQL schema, "membership".
 export { createPublicNames, type PublicNames } from './public-names';
+export { createOpenAccounts, type OpenAccounts } from './open-accounts';
+export { LOG_ERASURE_RETRY_MS, type CloseAccountResult } from './closing';
 export {
 	createMembership,
 	PUBLIC_NAME_MAX_LENGTH,

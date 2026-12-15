@@ -3,11 +3,15 @@ import { createHash, randomBytes, randomInt } from 'node:crypto';
 import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { Mail } from '../../ports/mail';
+import type { FileStore } from '../../ports/file-store';
+import { closeAccount, finishClosures, type CloseAccountResult } from './closing';
 
 export interface MembershipDependencies {
 	db: Database;
 	mail: Mail;
 	clock: Clock;
+	/** Where the erasure file is kept, for closing an account. */
+	files: FileStore;
 }
 
 export const SESSION_DAYS = 30;
@@ -70,7 +74,11 @@ function codeHash(email: string, code: string): string {
 	return hash(`${email}:${code}`);
 }
 
-export function createMembership({ db, mail, clock }: MembershipDependencies) {
+function isMemberId(value: string): boolean {
+	return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+export function createMembership({ db, mail, clock, files }: MembershipDependencies) {
 	return {
 		/** Emails a one-time sign-in code to an `@uco.es` address. */
 		async requestCode(request: { email: string; ip: string }): Promise<RequestCodeResult> {
@@ -179,13 +187,33 @@ export function createMembership({ db, mail, clock }: MembershipDependencies) {
 
 		/** The Public Name of the Member with this identity, or `null` if there is no such account. */
 		async publicNameOf(memberId: string): Promise<string | null> {
-			if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(memberId))
-				return null;
+			if (!isMemberId(memberId)) return null;
 			const member = await db.member.findUnique({
 				where: { id: memberId },
 				select: { publicName: true }
 			});
 			return member?.publicName ?? null;
+		},
+
+		/** Whether the account with this identity is open now. */
+		async accountExists(memberId: string): Promise<boolean> {
+			if (!isMemberId(memberId)) return false;
+			return (await db.member.count({ where: { id: memberId } })) > 0;
+		},
+
+		/**
+		 * Closes the account at once (ADR-0004): it, its sessions and its codes are deleted
+		 * together, and its Public Name is free. Its identity is added to the erasure file and the
+		 * email service is asked to erase the address's logs, now or by the worker's next pass.
+		 */
+		async closeAccount(memberId: string): Promise<CloseAccountResult> {
+			if (!isMemberId(memberId)) return { ok: false, reason: 'not-found' };
+			return await closeAccount({ db, mail, clock, files }, memberId);
+		},
+
+		/** Retries what closures couldn't erase at once. The worker runs it each pass. */
+		async finishClosures(): Promise<void> {
+			await finishClosures({ db, mail, clock, files });
 		},
 
 		/** The Member signed in with this session token, or `null` if it is unknown or expired. */

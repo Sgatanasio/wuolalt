@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestDatabase, type TestDatabase } from '../../testing/database';
-import { FakeClock, FakeMail } from '../../testing/fakes';
+import { FakeClock, FakeFileStore, FakeMail } from '../../testing/fakes';
 import { createMembership } from './index';
 
 let database: TestDatabase;
@@ -35,7 +35,7 @@ function setUp(start?: string) {
 	setUps += 1;
 	const clock = new FakeClock(start ?? new Date(Date.UTC(2026, 5, 1) + setUps * 2 * 60 * 60_000));
 	const mail = new FakeMail();
-	const membership = createMembership({ db: database.db, mail, clock });
+	const membership = createMembership({ db: database.db, mail, clock, files: new FakeFileStore() });
 	return { clock, mail, membership };
 }
 
