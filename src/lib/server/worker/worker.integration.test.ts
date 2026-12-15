@@ -3,6 +3,8 @@ import { FakeAlerts, FakeClock } from '../testing/fakes';
 import { startTestDatabase, type TestDatabase } from '../testing/database';
 import { createDatabase } from '../db';
 import { createWorker } from '.';
+import { createAcademicCatalogue } from '../contexts/academic-catalogue';
+import { createDiscovery } from '../contexts/discovery';
 
 describe('worker pass', () => {
 	let database: TestDatabase;
@@ -24,6 +26,25 @@ describe('worker pass', () => {
 
 		expect(pass).toEqual({ ok: true, finishedAt: new Date('2026-03-01T10:00:00Z') });
 		expect(alerts.raised).toEqual([]);
+	});
+
+	it("brings Discovery's copy of the catalogue in line", async () => {
+		const catalogue = createAcademicCatalogue(database.db);
+		await catalogue.load(
+			JSON.stringify({
+				universities: [{ id: 'uco', name: 'Universidad de Córdoba', degrees: [] }]
+			})
+		);
+		const worker = createWorker({
+			db: database.db,
+			clock: new FakeClock(),
+			alerts: new FakeAlerts()
+		});
+
+		await worker.runPass();
+
+		const discovery = createDiscovery({ db: database.db, catalogue });
+		expect(await discovery.universities()).toEqual([{ id: 'uco', name: 'Universidad de Córdoba' }]);
 	});
 
 	it('raises an alert with no content when the database is unreachable', async () => {

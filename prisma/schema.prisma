@@ -65,3 +65,74 @@ model Session {
   @@map("session")
   @@schema("membership")
 }
+
+// Academic Catalogue. Identities are the operator's slugs from the catalogue file.
+
+model CatalogueUniversity {
+  id      String            @id
+  name    String
+  degrees CatalogueDegree[]
+
+  @@map("university")
+  @@schema("academic_catalogue")
+}
+
+model CatalogueDegree {
+  id           String              @id
+  universityId String              @map("university_id")
+  code         String
+  name         String
+  university   CatalogueUniversity @relation(fields: [universityId], references: [id])
+  subjects     CatalogueSubject[]
+
+  @@index([universityId])
+  @@map("degree")
+  @@schema("academic_catalogue")
+}
+
+model CatalogueSubject {
+  id          String          @id
+  degreeId    String          @map("degree_id")
+  code        String
+  name        String
+  yearOfStudy Int?            @map("year_of_study")
+  degree      CatalogueDegree @relation(fields: [degreeId], references: [id])
+
+  @@index([degreeId])
+  @@map("subject")
+  @@schema("academic_catalogue")
+}
+
+// Discovery's copy of the catalogue, rebuilt by its re-read pass (ADR-0008). It holds facts
+// owned by the Academic Catalogue, so it has no foreign keys into it.
+
+model DiscoveryUniversity {
+  id   String @id
+  name String
+
+  @@map("university")
+  @@schema("discovery")
+}
+
+model DiscoveryDegree {
+  id           String @id
+  universityId String @map("university_id")
+  code         String
+  name         String
+
+  @@index([universityId])
+  @@map("degree")
+  @@schema("discovery")
+}
+
+model DiscoverySubject {
+  id          String @id
+  degreeId    String @map("degree_id")
+  code        String
+  name        String
+  yearOfStudy Int?   @map("year_of_study")
+
+  @@index([degreeId])
+  @@map("subject")
+  @@schema("discovery")
+}

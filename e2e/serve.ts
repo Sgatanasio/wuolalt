@@ -1,34 +1,40 @@
-// The end-to-end web server: a fresh PostgreSQL 17 in Docker with every migration applied, mail
-// written to the outbox folder instead of sent, and Turnstile off. Playwright runs it.
+// The server Playwright tests run against: `pnpm build` first, then `node e2e/serve.ts`.
+// Starts a throwaway PostgreSQL 17 (Testcontainers), applies the migrations, loads
+// e2e/catalogue.json, and runs the built worker and web server against it on port 4173
+// (E2E_PORT). Mail is written to the outbox folder instead of sent (e2e/outbox.ts), and
+// Turnstile is off.
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
-import { execFileSync, spawn } from 'node:child_process';
+import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { rmSync } from 'node:fs';
 import { OUTBOX_DIR } from './outbox.ts';
 
-const port = process.env.E2E_PORT ?? '4173';
-const database = await new PostgreSqlContainer('postgres:17-alpine').start();
+const PORT = process.env.E2E_PORT ?? '4173';
+
+const container = await new PostgreSqlContainer('postgres:17-alpine').start();
 const env = {
 	...process.env,
-	DATABASE_URL: database.getConnectionUri(),
+	DATABASE_URL: container.getConnectionUri(),
+	PORT,
+	ORIGIN: `http://localhost:${PORT}`,
 	MAIL_OUTBOX_DIR: OUTBOX_DIR
 };
+delete env.BREVO_API_KEY;
 delete env.TURNSTILE_SITE_KEY;
 delete env.TURNSTILE_SECRET_KEY;
-delete env.BREVO_API_KEY;
-
 rmSync(OUTBOX_DIR, { recursive: true, force: true });
-execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], { env, stdio: 'inherit' });
-execFileSync('pnpm', ['build'], { env, stdio: 'inherit' });
-const server = spawn('pnpm', ['exec', 'vite', 'preview', '--port', port, '--strictPort'], {
-	env,
-	stdio: 'inherit'
-});
+
+execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], { env, stdio: 'pipe' });
+execFileSync('node', ['build/load-catalogue.js', 'e2e/catalogue.json'], { env, stdio: 'inherit' });
+
+const children: ChildProcess[] = [
+	spawn('node', ['build/worker.js'], { env, stdio: 'inherit' }),
+	spawn('node', ['build'], { env, stdio: 'inherit' })
+];
 
 async function stop() {
-	server.kill();
-	await database.stop();
+	for (const child of children) child.kill();
+	await container.stop();
 	process.exit(0);
 }
-process.on('SIGINT', () => void stop());
-process.on('SIGTERM', () => void stop());
-server.on('exit', () => void stop());
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) process.on(signal, () => void stop());
