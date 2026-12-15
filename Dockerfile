@@ -3,6 +3,7 @@
 #   worker: node build/worker.js
 #   catalogue: node build/load-catalogue.js <file.json | ->
 #   administrator: node build/appoint-administrator.js <email>
+#                  node build/revoke-administrator.js <email>
 #   migrations: node_modules/.bin/prisma migrate deploy
 
 FROM node:26-slim AS base

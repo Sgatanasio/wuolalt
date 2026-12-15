@@ -30,13 +30,25 @@ export function createMemberDirectory(db: Database) {
 		 * when no open account has the address.
 		 */
 		async appointAdministrator(email: string): Promise<boolean> {
-			const { count } = await db.member.updateMany({
-				where: { email: email.trim().toLowerCase() },
-				data: { isAdministrator: true }
-			});
-			return count === 1;
+			return await setAdministrator(db, email, true);
+		},
+
+		/**
+		 * Makes the Member with this address no longer an Administrator, for the operator's script.
+		 * `false` when no open account has the address.
+		 */
+		async revokeAdministrator(email: string): Promise<boolean> {
+			return await setAdministrator(db, email, false);
 		}
 	};
+}
+
+async function setAdministrator(db: Database, email: string, isAdministrator: boolean) {
+	const { count } = await db.member.updateMany({
+		where: { email: email.trim().toLowerCase() },
+		data: { isAdministrator }
+	});
+	return count === 1;
 }
 
 export type MemberDirectory = ReturnType<typeof createMemberDirectory>;
