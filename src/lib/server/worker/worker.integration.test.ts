@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { FakeAlerts, FakeClock, FakeFileStore } from '../testing/fakes';
+import { FakeAlerts, FakeClock, FakeFileStore, FakeMail } from '../testing/fakes';
 import { makePdf } from '../testing/pdfs';
 import { startTestDatabase, type TestDatabase } from '../testing/database';
 import { createDatabase } from '../db';
@@ -46,7 +46,7 @@ describe('worker pass', () => {
 	it('finishes a pass without alerting when the database is up', async () => {
 		const alerts = new FakeAlerts();
 		const clock = new FakeClock('2026-03-01T10:00:00Z');
-		const worker = createWorker({ db: database.db, files: new FakeFileStore(), clock, alerts });
+		const worker = createWorker({ db: database.db, files: new FakeFileStore(), clock, alerts, mail: new FakeMail() });
 
 		const pass = await worker.runPass();
 
@@ -65,7 +65,8 @@ describe('worker pass', () => {
 			db: database.db,
 			files: new FakeFileStore(),
 			clock: new FakeClock(),
-			alerts: new FakeAlerts()
+			alerts: new FakeAlerts(),
+			mail: new FakeMail()
 		});
 
 		await worker.runPass();
@@ -86,7 +87,8 @@ describe('worker pass', () => {
 			db: unreachable,
 			files: new FakeFileStore(),
 			clock: new FakeClock(),
-			alerts
+			alerts,
+			mail: new FakeMail()
 		});
 
 		const pass = await worker.runPass();
@@ -102,7 +104,7 @@ describe('worker pass', () => {
 		const files = new FakeFileStore();
 		const alerts = new FakeAlerts();
 		const publishing = createDocumentPublishing({ db: database.db, files, clock, catalogue });
-		const worker = createWorker({ db: database.db, files, clock, alerts });
+		const worker = createWorker({ db: database.db, files, clock, alerts, mail: new FakeMail() });
 		const contributorId = '00000000-0000-4000-8000-000000000001';
 		const published = await publishing.publish({
 			contributorId,
@@ -138,7 +140,7 @@ describe('worker pass', () => {
 	it('raises an alert with no content when an erasure can not be finished', async () => {
 		const alerts = new FakeAlerts();
 		const files = new FakeFileStore();
-		const worker = createWorker({ db: database.db, files, clock: new FakeClock(), alerts });
+		const worker = createWorker({ db: database.db, files, clock: new FakeClock(), alerts, mail: new FakeMail() });
 		const publishing = createDocumentPublishing({
 			db: database.db,
 			files,

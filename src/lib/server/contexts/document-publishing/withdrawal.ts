@@ -4,6 +4,7 @@ import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { FileStore } from '../../ports/file-store';
 import { createErasureFile } from '../../erasure';
+import { enqueueMessage } from './notifications';
 
 export interface WithdrawalDependencies {
 	db: Database;
@@ -15,11 +16,15 @@ export type WithdrawalRefusal = 'not-found' | 'not-contributor' | 'already-withd
 
 export type WithdrawResult = { ok: true } | { ok: false; reason: WithdrawalRefusal };
 
-/** Who is withdrawing: the Contributor, or (ticket #48) an Administrator with a reason. */
-export type Withdrawer = { contributorId: string };
+/**
+ * Who is withdrawing: the Contributor, or an Administrator with a reason. Whoever builds an
+ * Administrator's withdrawal has checked they are one.
+ */
+export type Withdrawer = { contributorId: string } | { administratorId: string; reason: string };
 
 interface LockedDocument {
 	state: string;
+	title: string | null;
 	contributor_id: string | null;
 }
 
@@ -35,18 +40,20 @@ export async function withdrawDocument(
 	const { db, clock } = dependencies;
 	const result = await db.$transaction(async (tx): Promise<WithdrawResult> => {
 		const [row] = await tx.$queryRaw<LockedDocument[]>`
-			SELECT state, contributor_id FROM document_publishing.document
+			SELECT state, title, contributor_id FROM document_publishing.document
 			WHERE id = ${documentId}::uuid FOR UPDATE`;
 		if (!row) return { ok: false, reason: 'not-found' };
 		if (row.state === 'withdrawn') return { ok: false, reason: 'already-withdrawn' };
-		if (row.contributor_id !== by.contributorId) return { ok: false, reason: 'not-contributor' };
+		if ('contributorId' in by && row.contributor_id !== by.contributorId)
+			return { ok: false, reason: 'not-contributor' };
+		const reason = 'administratorId' in by ? by.reason : null;
 
 		await tx.document.update({
 			where: { id: documentId },
 			data: {
 				state: 'withdrawn',
 				withdrawnAt: clock.now(),
-				withdrawalReason: null,
+				withdrawalReason: reason,
 				title: null,
 				description: null,
 				subjectId: null,
@@ -56,6 +63,17 @@ export async function withdrawDocument(
 				publishedAt: null
 			}
 		});
+		// The message is put together now: the Document keeps neither its title nor its Contributor.
+		if (reason !== null && row.contributor_id !== null)
+			await enqueueMessage(
+				tx,
+				{
+					recipientId: row.contributor_id,
+					subject: 'Se ha retirado uno de tus documentos de wuolalt',
+					body: `Un administrador ha retirado tu documento «${row.title}» de wuolalt.\n\nMotivo: ${reason}\n\nLa retirada es definitiva: el documento y su PDF se han borrado.`
+				},
+				clock.now()
+			);
 		return { ok: true };
 	});
 	if (result.ok) {
