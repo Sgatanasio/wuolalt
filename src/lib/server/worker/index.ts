@@ -3,6 +3,8 @@
 import type { Database } from '../db';
 import type { Alerts } from '../ports/alerts';
 import type { Clock } from '../ports/clock';
+import { createAcademicCatalogue } from '../contexts/academic-catalogue';
+import { createDiscovery } from '../contexts/discovery';
 
 export interface WorkerDependencies {
 	db: Database;
@@ -13,11 +15,12 @@ export interface WorkerDependencies {
 export type PassResult = { ok: true; finishedAt: Date } | { ok: false };
 
 export function createWorker({ db, clock, alerts }: WorkerDependencies) {
+	const discovery = createDiscovery({ db, catalogue: createAcademicCatalogue(db) });
 	return {
 		/** Runs one pass. A failure is reported to the operator by a code, never by its details. */
 		async runPass(): Promise<PassResult> {
 			try {
-				await db.$queryRaw`SELECT 1`;
+				await discovery.runPass();
 				return { ok: true, finishedAt: clock.now() };
 			} catch {
 				await alerts.raise('worker-pass-failed');
