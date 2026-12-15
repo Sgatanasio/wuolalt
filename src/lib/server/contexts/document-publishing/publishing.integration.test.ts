@@ -1,3 +1,4 @@
+import { PDFDocument } from 'pdf-lib';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAcademicCatalogue } from '../academic-catalogue';
 import { startTestDatabase, type TestDatabase } from '../../testing/database';
@@ -118,5 +119,42 @@ describe('publishing a Document', () => {
 			reason
 		});
 		expect(files.files.size).toBe(0);
+	});
+
+	it('removes the author and creator fields before storing the PDF', async () => {
+		const { publishing } = setUp();
+		const pdf = await makePdf({ author: 'Ana García López', creator: 'Ana García López' });
+		const published = await publishing.publish(await request({ pdf }));
+		if (!published.ok) throw new Error(published.reason);
+
+		const stored = await bytesOf(await publishing.openPdf(published.documentId));
+		const text = new TextDecoder('latin1').decode(stored);
+		expect(text).not.toContain('Ana García');
+		expect(text).not.toContain('Ana Garc');
+		const reopened = await PDFDocument.load(stored, { updateMetadata: false });
+		expect(reopened.getAuthor()).toBeUndefined();
+		expect(reopened.getCreator()).toBeUndefined();
+		expect(reopened.getPageCount()).toBe(1);
+	});
+
+	it('publishes the same PDF twice as two Documents', async () => {
+		const { publishing } = setUp();
+		const pdf = await makePdf();
+		const first = await publishing.publish(await request({ pdf }));
+		const second = await publishing.publish(await request({ pdf }));
+		if (!first.ok || !second.ok) throw new Error('refused');
+
+		expect(second.documentId).not.toBe(first.documentId);
+		expect(await bytesOf(await publishing.openPdf(first.documentId))).toEqual(
+			await bytesOf(await publishing.openPdf(second.documentId))
+		);
+	});
+
+	it('gives no PDF for a Document that does not exist', async () => {
+		const { publishing } = setUp();
+		const missing = '00000000-0000-4000-8000-00000000dead';
+		expect(await publishing.document(missing)).toBeNull();
+		expect(await publishing.openPdf(missing)).toBeNull();
+		expect(await publishing.openPdf('not-an-identity')).toBeNull();
 	});
 });
