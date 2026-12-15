@@ -5,10 +5,9 @@ import { createAcademicCatalogue } from './contexts/academic-catalogue';
 import { createDiscovery } from './contexts/discovery';
 import { createMembership, createPublicNames } from './contexts/membership';
 import { createDocumentListing, createDocumentPublishing } from './contexts/document-publishing';
-import { createBrevoMail } from './adapters/brevo-mail';
 import { createS3FileStore, s3SettingsFromEnvironment } from './adapters/s3-file-store';
 import type { FileStore } from './ports/file-store';
-import { createOutboxMail } from './adapters/outbox-mail';
+import { mailFromEnvironment } from './adapters/mail-from-environment';
 import { createTurnstile, type Turnstile } from './adapters/turnstile';
 import type { Mail } from './ports/mail';
 import { systemClock } from './ports/clock';
@@ -35,30 +34,19 @@ export function discovery() {
 
 let mail: Mail | undefined;
 
-/**
- * Brevo when BREVO_API_KEY and MAIL_FROM are set; otherwise, for development and end-to-end
- * tests, files in MAIL_OUTBOX_DIR.
- */
+/** Brevo, or the outbox folder in development (`mailFromEnvironment`). */
 function mailer(): Mail {
-	if (!mail) {
-		const { BREVO_API_KEY, BREVO_API_URL, MAIL_FROM, MAIL_OUTBOX_DIR } = process.env;
-		if (BREVO_API_KEY && MAIL_FROM) {
-			mail = createBrevoMail({
-				apiKey: BREVO_API_KEY,
-				sender: { email: MAIL_FROM, name: 'wuolalt' },
-				baseUrl: BREVO_API_URL || undefined
-			});
-		} else if (MAIL_OUTBOX_DIR) {
-			mail = createOutboxMail(MAIL_OUTBOX_DIR);
-		} else {
-			throw new Error('Set BREVO_API_KEY and MAIL_FROM, or MAIL_OUTBOX_DIR for development');
-		}
-	}
+	mail ??= mailFromEnvironment();
 	return mail;
 }
 
 export function membership() {
-	return createMembership({ db: database(), mail: mailer(), clock: systemClock });
+	return createMembership({
+		db: database(),
+		mail: mailer(),
+		clock: systemClock,
+		files: fileStore()
+	});
 }
 
 let human: Turnstile | undefined;

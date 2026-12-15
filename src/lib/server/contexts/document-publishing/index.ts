@@ -4,6 +4,11 @@
 // PostgreSQL schema, "document_publishing".
 export { createDocumentListing, type DocumentListing } from './listing';
 export {
+	createContributorPass,
+	type AccountSource,
+	type ContributorPass
+} from './closed-contributors';
+export {
 	type Correction,
 	type CorrectionRefusal,
 	type CorrectionResult,
