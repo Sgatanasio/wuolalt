@@ -1,0 +1,29 @@
+# One image for both Deployments:
+#   web:    node build              (the default)
+#   worker: node build/worker.js
+#   migrations: node_modules/.bin/prisma migrate deploy
+
+FROM node:26-slim AS base
+RUN npm install --global pnpm@10.34.10
+WORKDIR /app
+
+FROM base AS build
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --ignore-scripts
+COPY . .
+RUN pnpm exec prisma generate && pnpm exec svelte-kit sync && pnpm build
+
+FROM base AS production-dependencies
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+
+FROM node:26-slim
+ENV NODE_ENV=production
+WORKDIR /app
+COPY --from=production-dependencies /app/node_modules ./node_modules
+COPY --from=build /app/build ./build
+COPY package.json prisma.config.ts ./
+COPY prisma ./prisma
+USER node
+EXPOSE 3000
+CMD ["node", "build"]

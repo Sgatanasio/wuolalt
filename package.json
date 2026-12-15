@@ -30,7 +30,8 @@
 	"dependencies": {
 		"@prisma/adapter-pg": "^7.10.1",
 		"@prisma/client": "^7.10.1",
-		"pg": "^8.23.1"
+		"pg": "^8.23.1",
+		"prisma": "^7.10.1"
 	},
 	"devDependencies": {
 		"@eslint/js": "^10.0.1",
@@ -50,7 +51,6 @@
 		"globals": "^17.14.0",
 		"prettier": "^3.10.1",
 		"prettier-plugin-svelte": "^4.1.1",
-		"prisma": "^7.10.1",
 		"svelte": "^5.57.3",
 		"svelte-check": "^4.7.8",
 		"testcontainers": "^12.2.3",

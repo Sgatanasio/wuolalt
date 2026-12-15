@@ -25,3 +25,4 @@ vite.config.ts.timestamp-*
 # Playwright
 test-results
 /src/lib/server/db/generated
+playwright-report
