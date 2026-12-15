@@ -15,7 +15,7 @@ RUN pnpm exec svelte-kit sync && pnpm exec prisma generate && pnpm build
 
 FROM base AS production-dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
-RUN pnpm install --frozen-lockfile --prod --ignore-scripts
+RUN pnpm install --frozen-lockfile --prod
 
 FROM node:26-slim
 ENV NODE_ENV=production
