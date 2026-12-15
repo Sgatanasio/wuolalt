@@ -80,9 +80,9 @@ describe('the Brevo mail adapter', () => {
 		const sending = mail.send(message);
 
 		await expect(sending).rejects.toThrow('Brevo answered 400');
-		const error = await sending.catch((e: unknown) => e as Error);
-		expect(error.message).not.toContain('ana@uco.es');
-		expect(error.message).not.toContain('123456');
+		const error: unknown = await sending.catch((e: unknown) => e);
+		expect(String(error)).not.toContain('ana@uco.es');
+		expect(String(error)).not.toContain('123456');
 	});
 
 	it('fails when Brevo can not be reached', async () => {

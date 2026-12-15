@@ -11,7 +11,7 @@ import { OUTBOX_DIR } from './outbox.ts';
 const PORT = process.env.E2E_PORT ?? '4173';
 
 const container = await new PostgreSqlContainer('postgres:17-alpine').start();
-const env = {
+const env: NodeJS.ProcessEnv = {
 	...process.env,
 	DATABASE_URL: container.getConnectionUri(),
 	PORT,
