@@ -10,3 +10,12 @@ export type {
 	SubjectEntry,
 	UniversityEntry
 } from './catalogue-file';
+export { createAcademicCatalogue } from './catalogue';
+export type {
+	AcademicCatalogue,
+	CatalogueSnapshot,
+	Degree,
+	LoadResult,
+	Subject,
+	University
+} from './catalogue';

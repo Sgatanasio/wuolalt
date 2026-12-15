@@ -10,3 +10,40 @@ datasource db {
   provider = "postgresql"
   schemas  = ["document_publishing", "academic_catalogue", "membership", "discovery"]
 }
+
+// Academic Catalogue. Identities are the operator's slugs from the catalogue file.
+
+model CatalogueUniversity {
+  id      String            @id
+  name    String
+  degrees CatalogueDegree[]
+
+  @@map("university")
+  @@schema("academic_catalogue")
+}
+
+model CatalogueDegree {
+  id           String              @id
+  universityId String              @map("university_id")
+  code         String
+  name         String
+  university   CatalogueUniversity @relation(fields: [universityId], references: [id])
+  subjects     CatalogueSubject[]
+
+  @@index([universityId])
+  @@map("degree")
+  @@schema("academic_catalogue")
+}
+
+model CatalogueSubject {
+  id          String          @id
+  degreeId    String          @map("degree_id")
+  code        String
+  name        String
+  yearOfStudy Int?            @map("year_of_study")
+  degree      CatalogueDegree @relation(fields: [degreeId], references: [id])
+
+  @@index([degreeId])
+  @@map("subject")
+  @@schema("academic_catalogue")
+}
