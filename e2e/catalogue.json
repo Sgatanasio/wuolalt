@@ -1,0 +1,25 @@
+{
+	"universities": [
+		{
+			"id": "uco",
+			"name": "Universidad de Córdoba",
+			"degrees": [
+				{
+					"id": "gii",
+					"code": "0611",
+					"name": "Grado en Ingeniería Informática",
+					"subjects": [
+						{ "id": "gii-calculo", "code": "101400", "name": "Cálculo", "yearOfStudy": 1 },
+						{
+							"id": "gii-estructuras-de-datos",
+							"code": "101410",
+							"name": "Estructuras de Datos",
+							"yearOfStudy": 2
+						},
+						{ "id": "gii-sistemas-inteligentes", "code": "101450", "name": "Sistemas Inteligentes" }
+					]
+				}
+			]
+		}
+	]
+}
