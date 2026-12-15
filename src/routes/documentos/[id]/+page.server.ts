@@ -3,7 +3,7 @@ import { catalogue, documentPublishing, membership } from '#lib/server/web.ts';
 import { academicYearLabel, DOCUMENT_TYPE_LABELS } from '#lib/document-labels.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, locals }) => {
 	const document = await documentPublishing().document(params.id);
 	if (!document) error(404, 'No existe ese documento.');
 
@@ -26,6 +26,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		},
 		subject: { id: subject.id, name: subject.name },
 		degree: degree && { id: degree.id, name: degree.name },
-		contributor
+		contributor,
+		isContributor: locals.member !== null && locals.member.id === document.contributorId
 	};
 };
