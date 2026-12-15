@@ -1,0 +1,30 @@
+// Worker entry point: `node build/worker.js`. Runs a pass about every minute (ADR-0008).
+import { createDatabase } from './lib/server/db';
+import { systemClock } from './lib/server/ports/clock';
+import { consoleAlerts } from './lib/server/ports/alerts';
+import { createWorker } from './lib/server/worker';
+
+const url = process.env.DATABASE_URL;
+if (!url) throw new Error('DATABASE_URL is not set');
+
+const PASS_INTERVAL_MS = 60_000;
+const db = createDatabase(url);
+const worker = createWorker({ db, clock: systemClock, alerts: consoleAlerts });
+
+let timer: NodeJS.Timeout | undefined;
+let stopping = false;
+
+async function loop() {
+	await worker.runPass();
+	if (!stopping) timer = setTimeout(() => void loop(), PASS_INTERVAL_MS);
+}
+
+for (const signal of ['SIGINT', 'SIGTERM'] as const) {
+	process.on(signal, () => {
+		stopping = true;
+		clearTimeout(timer);
+		void db.$disconnect().finally(() => process.exit(0));
+	});
+}
+
+void loop();

@@ -1,0 +1,62 @@
+{
+	"name": "wuolalt",
+	"version": "0.0.1",
+	"private": true,
+	"license": "AGPL-3.0-only",
+	"type": "module",
+	"packageManager": "pnpm@10.34.10",
+	"engines": {
+		"node": ">=26"
+	},
+	"imports": {
+		"#lib": "./src/lib/index.js",
+		"#lib/*": "./src/lib/*"
+	},
+	"scripts": {
+		"dev": "vite dev",
+		"build": "vite build && pnpm build:worker",
+		"build:worker": "esbuild src/worker.ts --bundle --platform=node --format=esm --packages=external --outfile=build/worker.js",
+		"preview": "vite preview",
+		"prepare": "svelte-kit sync || echo ''",
+		"db:generate": "prisma generate",
+		"db:migrate": "prisma migrate deploy",
+		"format": "prettier --write .",
+		"format:check": "prettier --check .",
+		"lint": "eslint .",
+		"typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"test": "vitest run",
+		"test:e2e": "playwright test"
+	},
+	"dependencies": {
+		"@prisma/adapter-pg": "^7.10.1",
+		"@prisma/client": "^7.10.1",
+		"pg": "^8.23.1"
+	},
+	"devDependencies": {
+		"@eslint/js": "^10.0.1",
+		"@playwright/test": "^1.65.1",
+		"@sveltejs/adapter-node": "^6.0.2",
+		"@sveltejs/kit": "^3.2.0",
+		"@sveltejs/vite-plugin-svelte": "^7.3.1",
+		"@testcontainers/postgresql": "^12.2.3",
+		"@types/node": "^26",
+		"@types/pg": "^8.23.1",
+		"esbuild": "^0.28.2",
+		"eslint": "^10.15.0",
+		"eslint-config-prettier": "^10.1.8",
+		"eslint-import-resolver-typescript": "^4.4.6",
+		"eslint-plugin-boundaries": "^7.4.5",
+		"eslint-plugin-svelte": "^3.24.1",
+		"globals": "^17.14.0",
+		"prettier": "^3.10.1",
+		"prettier-plugin-svelte": "^4.1.1",
+		"prisma": "^7.10.1",
+		"svelte": "^5.57.3",
+		"svelte-check": "^4.7.8",
+		"testcontainers": "^12.2.3",
+		"typescript": "^6.0.3",
+		"typescript-eslint": "^8.72.2",
+		"vite": "^8.3.8",
+		"vitest": "^5.1.0"
+	}
+}

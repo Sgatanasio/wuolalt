@@ -1,0 +1,12 @@
+// Each context owns its own PostgreSQL schema (docs/architecture.md).
+// Give every model `@@schema("<context schema>")`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/lib/server/db/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["document_publishing", "academic_catalogue", "membership", "discovery"]
+}

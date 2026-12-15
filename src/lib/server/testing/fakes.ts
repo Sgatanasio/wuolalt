@@ -1,0 +1,59 @@
+// In-memory fakes of the four ports, for tests. Each keeps what it was given so tests can look.
+import type { Alerts } from '../ports/alerts';
+import type { Clock } from '../ports/clock';
+import type { FileStore } from '../ports/file-store';
+import type { Mail, MailMessage } from '../ports/mail';
+
+/** A clock that stands still until a test moves it. */
+export class FakeClock implements Clock {
+	#now: Date;
+
+	constructor(start: Date | string = '2026-01-01T00:00:00Z') {
+		this.#now = new Date(start);
+	}
+
+	now(): Date {
+		return new Date(this.#now);
+	}
+
+	advance(milliseconds: number): void {
+		this.#now = new Date(this.#now.getTime() + milliseconds);
+	}
+}
+
+export class FakeAlerts implements Alerts {
+	readonly raised: string[] = [];
+
+	raise(code: string): Promise<void> {
+		this.raised.push(code);
+		return Promise.resolve();
+	}
+}
+
+export class FakeMail implements Mail {
+	readonly sent: MailMessage[] = [];
+
+	send(message: MailMessage): Promise<void> {
+		this.sent.push({ ...message });
+		return Promise.resolve();
+	}
+}
+
+export class FakeFileStore implements FileStore {
+	readonly files = new Map<string, Uint8Array>();
+
+	put(key: string, bytes: Uint8Array): Promise<void> {
+		this.files.set(key, bytes.slice());
+		return Promise.resolve();
+	}
+
+	get(key: string): Promise<Uint8Array | null> {
+		const bytes = this.files.get(key);
+		return Promise.resolve(bytes ? bytes.slice() : null);
+	}
+
+	delete(key: string): Promise<void> {
+		this.files.delete(key);
+		return Promise.resolve();
+	}
+}

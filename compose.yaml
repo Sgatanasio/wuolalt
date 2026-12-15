@@ -1,0 +1,14 @@
+# Local development database. `docker compose up -d`, then `pnpm db:migrate`.
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: wuolalt
+      POSTGRES_PASSWORD: wuolalt
+      POSTGRES_DB: wuolalt
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres:/var/lib/postgresql/data
+volumes:
+  postgres:
