@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAcademicCatalogue } from '../academic-catalogue';
+import { createDiscovery } from '../discovery';
+import { createPublicNames } from '../membership';
 import { startTestDatabase, type TestDatabase } from '../../testing/database';
 import { FakeClock, FakeFileStore } from '../../testing/fakes';
 import { makePdf } from '../../testing/pdfs';
-import { createDocumentPublishing, type PublishRequest } from './index';
+import { createDocumentListing, createDocumentPublishing, type PublishRequest } from './index';
 
 let database: TestDatabase;
 beforeAll(async () => {
@@ -208,13 +210,49 @@ describe("a Contributor's Documents", () => {
 		clock.advance(60_000);
 		const second = await publish(publishing, { contributorId: contributor, title: 'Segundo' });
 		await publish(publishing, { title: 'De otra persona' });
-		await publishing.correct(first, { contributorId: contributor }, { title: 'Primero, corregido' });
+		await publishing.correct(
+			first,
+			{ contributorId: contributor },
+			{ title: 'Primero, corregido' }
+		);
 
 		const documents = await publishing.documentsOf(contributor);
 
 		expect(documents.map((document) => [document.id, document.title])).toEqual([
 			[second, 'Segundo'],
 			[first, 'Primero, corregido']
+		]);
+	});
+});
+
+describe('a correction', () => {
+	it('shows in Discovery after one pass', async () => {
+		const { publishing } = setUp();
+		const db = database.db;
+		const discovery = createDiscovery({
+			db,
+			catalogue: createAcademicCatalogue(db),
+			documents: createDocumentListing(db),
+			members: createPublicNames(db)
+		});
+		const contributor = newMember();
+		const id = await publish(publishing, { contributorId: contributor, title: 'Tema 1' });
+		await discovery.runPass();
+
+		await publishing.correct(
+			id,
+			{ contributorId: contributor },
+			{ title: 'Tema 1, corregido', subjectId: 'gii-algebra', academicYear: 2024 }
+		);
+		await discovery.runPass();
+
+		const titles = async (subjectId: string) =>
+			(await discovery.subject(subjectId))?.documents
+				.filter((document) => document.id === id)
+				.map(({ title, academicYear }) => ({ title, academicYear }));
+		expect(await titles('gii-calculo')).toEqual([]);
+		expect(await titles('gii-algebra')).toEqual([
+			{ title: 'Tema 1, corregido', academicYear: 2024 }
 		]);
 	});
 });
