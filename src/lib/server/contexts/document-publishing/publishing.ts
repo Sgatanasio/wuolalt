@@ -29,7 +29,7 @@ export interface PublishRequest {
 	documentType: string;
 }
 
-export type PublishRefusal = never;
+export type PublishRefusal = 'no-member' | 'no-sharing-declaration' | 'unknown-subject';
 
 export type PublishResult = { ok: true; documentId: string } | { ok: false; reason: PublishRefusal };
 
@@ -46,9 +46,24 @@ export interface PublishedDocument {
 	publishedAt: Date;
 }
 
-export function createDocumentPublishing({ db, files, clock }: DocumentPublishingDependencies) {
+export function createDocumentPublishing({
+	db,
+	files,
+	clock,
+	catalogue
+}: DocumentPublishingDependencies) {
 	return {
+		/**
+		 * Publishes a PDF as a new Document. The same PDF may be published any number of times.
+		 * The Subject is checked here and not again: nothing can remove a Subject in the first
+		 * version, so it still exists once the Document is Published (ADR-0005).
+		 */
 		async publish(request: PublishRequest): Promise<PublishResult> {
+			if (request.contributorId === null) return { ok: false, reason: 'no-member' };
+			if (!request.sharingDeclared) return { ok: false, reason: 'no-sharing-declaration' };
+			if (!(await catalogue.subjectExists(request.subjectId)))
+				return { ok: false, reason: 'unknown-subject' };
+
 			const id = randomUUID();
 			const fileKey = `documents/${id}.pdf`;
 			await files.put(fileKey, request.pdf);

@@ -82,4 +82,14 @@ describe('publishing a Document', () => {
 		const pdf = await bytesOf(await publishing.openPdf(published.documentId));
 		expect(new TextDecoder().decode(pdf.slice(0, 5))).toBe('%PDF-');
 	});
+
+	it.each([
+		['without the sharing declaration', { sharingDeclared: false }, 'no-sharing-declaration'],
+		['without a Member', { contributorId: null }, 'no-member'],
+		['with a Subject that does not exist', { subjectId: 'gii-alquimia' }, 'unknown-subject']
+	] as const)('is refused %s, and nothing is stored', async (_, overrides, reason) => {
+		const { publishing, files } = setUp();
+		expect(await publishing.publish(await request(overrides))).toEqual({ ok: false, reason });
+		expect(files.files.size).toBe(0);
+	});
 });
