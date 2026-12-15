@@ -201,3 +201,20 @@ model Document {
   @@map("document")
   @@schema("document_publishing")
 }
+
+/// A message to a Contributor about an Administrator's action, written in the same transaction
+/// as the action and put together then, since a Withdrawn Document keeps neither its title nor its
+/// Contributor. The worker's sending pass deletes it once sent, drops it when the account has
+/// closed, and drops it after 24 hours if it couldn't be sent.
+model PendingMessage {
+  id          String   @id @db.Uuid
+  /// The Contributor's identity. Their address is looked up when sending, so none is kept here.
+  recipientId String   @map("recipient_id") @db.Uuid
+  subject     String
+  body        String
+  createdAt   DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("pending_message")
+  @@schema("document_publishing")
+}

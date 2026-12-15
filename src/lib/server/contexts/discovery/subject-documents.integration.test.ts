@@ -175,10 +175,10 @@ describe("a Subject's Documents", () => {
 		expect(await database.db.discoveryDocument.findUnique({ where: { id: gone } })).toBeNull();
 	});
 
-	// No entry point closes an account yet (ticket #47), so this changes the owner's table
-	// directly: the pass must follow whatever the owners hold now.
+	// Discovery's pass alone, before Document Publishing clears the Contributor: it must follow
+	// whatever the owners hold now.
 	it("erases a closed account's Public Name at the next pass and shows no Contributor", async () => {
-		const { publishing, discovery } = build();
+		const { membership, publishing, discovery } = build();
 		const name = `Berta ${Date.now()}`;
 		const berta = await openAccount(name);
 		const id = await publish(publishing, berta, {
@@ -192,7 +192,7 @@ describe("a Subject's Documents", () => {
 			(await discovery.subject('calculo'))?.documents.find((d) => d.id === id);
 		expect((await listed())?.contributor).toBe(name);
 
-		await database.db.member.delete({ where: { id: berta } });
+		expect(await membership.closeAccount(berta)).toEqual({ ok: true });
 		await discovery.runPass();
 
 		expect(await listed()).toEqual({

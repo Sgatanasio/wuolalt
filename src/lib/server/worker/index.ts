@@ -11,21 +11,27 @@ import { createDiscovery } from '../contexts/discovery';
 import {
 	createContributorPass,
 	createDocumentListing,
-	createDocumentPublishing
+	createDocumentPublishing,
+	createNotifications
 } from '../contexts/document-publishing';
-import { createMembership, createOpenAccounts, createPublicNames } from '../contexts/membership';
+import {
+	createMemberDirectory,
+	createMembership,
+	createOpenAccounts,
+	createPublicNames
+} from '../contexts/membership';
 
 export interface WorkerDependencies {
 	db: Database;
 	files: FileStore;
-	mail: Mail;
 	clock: Clock;
 	alerts: Alerts;
+	mail: Mail;
 }
 
 export type PassResult = { ok: true; finishedAt: Date } | { ok: false };
 
-export function createWorker({ db, files, mail, clock, alerts }: WorkerDependencies) {
+export function createWorker({ db, files, clock, alerts, mail }: WorkerDependencies) {
 	const catalogue = createAcademicCatalogue(db);
 	const publishing = createDocumentPublishing({ db, files, clock, catalogue });
 	const membership = createMembership({ db, mail, clock, files });
@@ -36,6 +42,12 @@ export function createWorker({ db, files, mail, clock, alerts }: WorkerDependenc
 		documents: createDocumentListing(db),
 		members: createPublicNames(db)
 	});
+	const notifications = createNotifications({
+		db,
+		mail,
+		clock,
+		members: createMemberDirectory(db)
+	});
 	return {
 		/** Runs one pass. A failure is reported to the operator by a code, never by its details. */
 		async runPass(): Promise<PassResult> {
@@ -45,6 +57,8 @@ export function createWorker({ db, files, mail, clock, alerts }: WorkerDependenc
 				() => discovery.runPass(),
 				// Withdrawals whose PDF couldn't be erased at once, or not added to the erasure file.
 				() => publishing.finishErasures(),
+				// Messages to Contributors about an Administrator's action.
+				() => notifications.runPass(),
 				// Closed accounts whose logs or erasure-file entry couldn't be done at once.
 				() => membership.finishClosures()
 			];
