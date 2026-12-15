@@ -17,7 +17,7 @@
 		"build": "vite build && pnpm build:worker",
 		"build:worker": "esbuild src/worker.ts --bundle --platform=node --format=esm --packages=external --outfile=build/worker.js",
 		"preview": "vite preview",
-		"prepare": "svelte-kit sync || echo ''",
+		"prepare": "(svelte-kit sync && prisma generate) || echo ''",
 		"db:generate": "prisma generate",
 		"db:migrate": "prisma migrate deploy",
 		"format": "prettier --write .",

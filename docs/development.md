@@ -11,7 +11,7 @@ Node 26 (`.nvmrc`) and pnpm 10 (`packageManager` in `package.json`). Docker is n
 | `pnpm install` | Install dependencies. |
 | `docker compose up -d` | Start PostgreSQL 17 on `localhost:5432` (user, password and database `wuolalt`). |
 | `pnpm db:migrate` | Apply `prisma/migrations` to `DATABASE_URL` (defaults to the Compose database). |
-| `pnpm db:generate` | Generate the Prisma client into `src/lib/server/db/generated` (gitignored). Run it after a fresh clone and after changing `prisma/schema.prisma`. |
+| `pnpm db:generate` | Generate the Prisma client into `src/lib/server/db/generated` (gitignored). `pnpm install` runs it; run it again after changing `prisma/schema.prisma`. |
 | `pnpm dev` | Run the web app on http://localhost:5173. |
 | `pnpm format` / `pnpm format:check` | Prettier. Markdown and agent files are not formatted. |
 | `pnpm lint` | ESLint, including the context boundaries. |
