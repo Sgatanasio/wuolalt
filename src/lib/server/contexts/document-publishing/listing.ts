@@ -1,6 +1,7 @@
 // Reading Published Documents, for the other contexts' re-read passes (ADR-0008).
 import type { Database } from '../../db';
-import type { DocumentType, PublishedDocument } from './publishing';
+import type { DocumentType } from './details';
+import type { PublishedDocument } from './publishing';
 
 type DocumentRow = Awaited<ReturnType<Database['document']['findFirstOrThrow']>>;
 

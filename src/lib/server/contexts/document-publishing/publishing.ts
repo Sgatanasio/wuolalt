@@ -4,7 +4,9 @@ import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { FileStore } from '../../ports/file-store';
 import type { AcademicCatalogue } from '../academic-catalogue';
+import { createCorrection } from './correction';
 import { createDocumentListing, toPublishedDocument } from './listing';
+import { checkAllDetails, type DetailsRefusal, type DocumentType } from './details';
 import { preparePdf, type PdfRefusal } from './pdf';
 
 export interface DocumentPublishingDependencies {
@@ -13,9 +15,6 @@ export interface DocumentPublishingDependencies {
 	clock: Clock;
 	catalogue: Pick<AcademicCatalogue, 'subjectExists'>;
 }
-
-export const DOCUMENT_TYPES = ['notes', 'solved-exam', 'exercises', 'formula-sheet'] as const;
-export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
 export interface PublishRequest {
 	/** The signed-in Member, or `null` when nobody is signed in. */
@@ -30,18 +29,6 @@ export interface PublishRequest {
 	academicYear: number;
 	documentType: string;
 }
-
-export const TITLE_MAX_LENGTH = 200;
-export const DESCRIPTION_MAX_LENGTH = 5000;
-/** The earliest Academic Year a Document can belong to: 2000–01. */
-export const FIRST_ACADEMIC_YEAR = 2000;
-
-type DetailsRefusal =
-	| 'title-required'
-	| 'title-too-long'
-	| 'description-too-long'
-	| 'unknown-document-type'
-	| 'invalid-academic-year';
 
 export type PublishRefusal =
 	'no-member' | 'no-sharing-declaration' | 'unknown-subject' | DetailsRefusal | PdfRefusal;
@@ -62,43 +49,6 @@ export interface PublishedDocument {
 	publishedAt: Date;
 }
 
-interface Details {
-	title: string;
-	description: string | null;
-	documentType: DocumentType;
-	academicYear: number;
-}
-
-/** The details as they are stored, or why they can't be. */
-function checkDetails(
-	request: PublishRequest,
-	now: Date
-): { ok: true; details: Details } | { ok: false; reason: DetailsRefusal } {
-	const title = request.title.trim();
-	const description = request.description.trim();
-	if (title.length === 0) return { ok: false, reason: 'title-required' };
-	if (title.length > TITLE_MAX_LENGTH) return { ok: false, reason: 'title-too-long' };
-	if (description.length > DESCRIPTION_MAX_LENGTH)
-		return { ok: false, reason: 'description-too-long' };
-	if (!isDocumentType(request.documentType)) return { ok: false, reason: 'unknown-document-type' };
-	const year = request.academicYear;
-	if (!Number.isInteger(year) || year < FIRST_ACADEMIC_YEAR || year > now.getUTCFullYear())
-		return { ok: false, reason: 'invalid-academic-year' };
-	return {
-		ok: true,
-		details: {
-			title,
-			description: description || null,
-			documentType: request.documentType,
-			academicYear: year
-		}
-	};
-}
-
-function isDocumentType(value: string): value is DocumentType {
-	return (DOCUMENT_TYPES as readonly string[]).includes(value);
-}
-
 const IDENTITY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function createDocumentPublishing({
@@ -109,6 +59,7 @@ export function createDocumentPublishing({
 }: DocumentPublishingDependencies) {
 	return {
 		...createDocumentListing(db),
+		...createCorrection({ db, clock, catalogue }),
 
 		/**
 		 * Publishes a PDF as a new Document. The same PDF may be published any number of times.
@@ -119,7 +70,7 @@ export function createDocumentPublishing({
 			if (request.contributorId === null) return { ok: false, reason: 'no-member' };
 			if (!request.sharingDeclared) return { ok: false, reason: 'no-sharing-declaration' };
 			const now = clock.now();
-			const checked = checkDetails(request, now);
+			const checked = checkAllDetails(request, now);
 			if (!checked.ok) return checked;
 			if (!(await catalogue.subjectExists(request.subjectId)))
 				return { ok: false, reason: 'unknown-subject' };

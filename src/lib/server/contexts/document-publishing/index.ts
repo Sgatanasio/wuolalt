@@ -4,14 +4,22 @@
 // PostgreSQL schema, "document_publishing".
 export { createDocumentListing, type DocumentListing } from './listing';
 export {
-	createDocumentPublishing,
+	type Correction,
+	type CorrectionRefusal,
+	type CorrectionResult,
+	type Corrector
+} from './correction';
+export {
 	DESCRIPTION_MAX_LENGTH,
+	DOCUMENT_TYPES,
 	FIRST_ACADEMIC_YEAR,
 	TITLE_MAX_LENGTH,
-	DOCUMENT_TYPES,
+	type DocumentType
+} from './details';
+export {
+	createDocumentPublishing,
 	type DocumentPublishing,
 	type DocumentPublishingDependencies,
-	type DocumentType,
 	type PublishedDocument,
 	type PublishRefusal,
 	type PublishRequest,
