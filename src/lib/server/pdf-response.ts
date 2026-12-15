@@ -9,8 +9,9 @@ export async function pdfResponse(
 ): Promise<Response> {
 	const publishing = documentPublishing();
 	const document = await publishing.document(id);
-	const pdf = document && (await publishing.openPdf(id));
-	if (!document || !pdf) error(404, 'No existe ese documento.');
+	if (document?.state !== 'published') error(404, 'No existe ese documento.');
+	const pdf = await publishing.openPdf(id);
+	if (!pdf) error(404, 'No existe ese documento.');
 
 	return new Response(pdf, {
 		headers: {

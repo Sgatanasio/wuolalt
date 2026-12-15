@@ -51,4 +51,12 @@
 		·
 		<a href={resolve('/documentos/[id]/descargar', { id: data.document.id })}>Descargar</a>
 	</p>
+
+	{#if data.isContributor}
+		<p>
+			<a href={resolve('/documentos/[id]/retirar', { id: data.document.id })}>
+				Retirar el documento
+			</a>
+		</p>
+	{/if}
 </main>

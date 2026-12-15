@@ -11,9 +11,12 @@ export {
 	DOCUMENT_TYPES,
 	type DocumentPublishing,
 	type DocumentPublishingDependencies,
+	type DocumentState,
 	type DocumentType,
 	type PublishedDocument,
 	type PublishRefusal,
 	type PublishRequest,
-	type PublishResult
+	type PublishResult,
+	type WithdrawnDocument
 } from './publishing';
+export type { WithdrawalRefusal, WithdrawResult } from './withdrawal';

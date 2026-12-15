@@ -3,9 +3,11 @@ import { catalogue, documentPublishing, membership } from '#lib/server/web.ts';
 import { academicYearLabel, DOCUMENT_TYPE_LABELS } from '#lib/document-labels.ts';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async ({ params }) => {
+export const load: PageServerLoad = async ({ params, locals }) => {
 	const document = await documentPublishing().document(params.id);
 	if (!document) error(404, 'No existe ese documento.');
+	// A Withdrawn Document's link says only that it was withdrawn (ADR-0001).
+	if (document.state === 'withdrawn') error(410, 'Este documento se ha retirado.');
 
 	const subject = await catalogue().subject(document.subjectId);
 	// A Published Document's Subject always exists (ADR-0005).
@@ -26,6 +28,7 @@ export const load: PageServerLoad = async ({ params }) => {
 		},
 		subject: { id: subject.id, name: subject.name },
 		degree: degree && { id: degree.id, name: degree.name },
-		contributor
+		contributor,
+		isContributor: locals.member !== null && locals.member.id === document.contributorId
 	};
 };

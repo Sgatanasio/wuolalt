@@ -156,25 +156,35 @@ model DiscoveryDocument {
 
 // Document Publishing
 
-/// A Published Document. Its PDF is in the file store under `fileKey` and never changes
-/// (ADR-0003). The Subject and the Contributor are other contexts' identities, so there are no
-/// foreign keys to them: nothing can remove a Subject in the first version (ADR-0005), and the
-/// Contributor is cleared by a re-read pass when their account closes (ADR-0008).
+/// A Document, Published or Withdrawn. A Published Document's PDF is in the file store under
+/// `fileKey` and never changes (ADR-0003). The Subject and the Contributor are other contexts'
+/// identities, so there are no foreign keys to them: nothing can remove a Subject in the first
+/// version (ADR-0005), and the Contributor is cleared by a re-read pass when their account closes
+/// (ADR-0008). Withdrawing erases every detail in the same transaction (ADR-0001); a Withdrawn
+/// Document keeps only its identity, when it was withdrawn, an Administrator's reason, and
+/// `fileKey` until its PDF has been erased and its identity added to the erasure file.
+/// A check constraint holds each state to exactly these columns.
 model Document {
-  id            String   @id @db.Uuid
-  fileKey       String   @map("file_key")
-  title         String
-  description   String?
-  subjectId     String   @map("subject_id")
+  id               String    @id @db.Uuid
+  /// published or withdrawn. A Withdrawn Document never becomes Published again.
+  state            String    @default("published")
+  fileKey          String?   @map("file_key")
+  title            String?
+  description      String?
+  subjectId        String?   @map("subject_id")
   /// The year the Academic Year starts in: 2025 is 2025–26.
-  academicYear  Int      @map("academic_year")
+  academicYear     Int?      @map("academic_year")
   /// notes, solved-exam, exercises or formula-sheet.
-  documentType  String   @map("document_type")
-  contributorId String?  @map("contributor_id") @db.Uuid
-  publishedAt   DateTime @map("published_at") @db.Timestamptz(3)
+  documentType     String?   @map("document_type")
+  contributorId    String?   @map("contributor_id") @db.Uuid
+  publishedAt      DateTime? @map("published_at") @db.Timestamptz(3)
+  withdrawnAt      DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+  /// Only when an Administrator withdrew it. Only Administrators see it.
+  withdrawalReason String?   @map("withdrawal_reason")
 
   @@index([subjectId])
   @@index([contributorId])
+  @@index([state, fileKey])
   @@map("document")
   @@schema("document_publishing")
 }

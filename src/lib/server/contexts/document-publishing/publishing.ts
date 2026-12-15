@@ -4,8 +4,9 @@ import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { FileStore } from '../../ports/file-store';
 import type { AcademicCatalogue } from '../academic-catalogue';
-import { createDocumentListing, toPublishedDocument } from './listing';
+import { createDocumentListing, toDocumentState } from './listing';
 import { preparePdf, type PdfRefusal } from './pdf';
+import { withdrawDocument, type Withdrawer, type WithdrawResult } from './withdrawal';
 
 export interface DocumentPublishingDependencies {
 	db: Database;
@@ -51,6 +52,7 @@ export type PublishResult =
 
 /** A Published Document's details. */
 export interface PublishedDocument {
+	state: 'published';
 	id: string;
 	title: string;
 	description: string | null;
@@ -61,6 +63,15 @@ export interface PublishedDocument {
 	contributorId: string | null;
 	publishedAt: Date;
 }
+
+/** A Withdrawn Document keeps nothing but its identity and when it was withdrawn. */
+export interface WithdrawnDocument {
+	state: 'withdrawn';
+	id: string;
+	withdrawnAt: Date;
+}
+
+export type DocumentState = PublishedDocument | WithdrawnDocument;
 
 interface Details {
 	title: string;
@@ -148,18 +159,29 @@ export function createDocumentPublishing({
 			return { ok: true, documentId: id };
 		},
 
-		/** A Published Document's details, or `null` when there is no such Document. */
-		async document(id: string): Promise<PublishedDocument | null> {
+		/** A Document's current state, or `null` when there is no such Document. */
+		async document(id: string): Promise<DocumentState | null> {
 			if (!IDENTITY.test(id)) return null;
 			const row = await db.document.findUnique({ where: { id } });
-			return row ? toPublishedDocument(row) : null;
+			return row ? toDocumentState(row) : null;
+		},
+
+		/** Withdraws a Document for good (ADR-0001). Only its Contributor may. */
+		async withdraw(request: { documentId: string } & Withdrawer): Promise<WithdrawResult> {
+			if (!IDENTITY.test(request.documentId)) return { ok: false, reason: 'not-found' };
+			return await withdrawDocument({ db, clock }, request.documentId, {
+				contributorId: request.contributorId
+			});
 		},
 
 		/** A Published Document's PDF to stream, or `null` when it isn't Published. */
 		async openPdf(id: string): Promise<ReadableStream<Uint8Array> | null> {
 			if (!IDENTITY.test(id)) return null;
-			const row = await db.document.findUnique({ where: { id }, select: { fileKey: true } });
-			return row ? await files.stream(row.fileKey) : null;
+			const row = await db.document.findUnique({
+				where: { id },
+				select: { state: true, fileKey: true }
+			});
+			return row?.state === 'published' && row.fileKey ? await files.stream(row.fileKey) : null;
 		}
 	};
 }

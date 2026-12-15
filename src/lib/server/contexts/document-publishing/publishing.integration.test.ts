@@ -71,6 +71,7 @@ describe('publishing a Document', () => {
 		if (!published.ok) throw new Error(published.reason);
 
 		expect(await publishing.document(published.documentId)).toEqual({
+			state: 'published',
 			id: published.documentId,
 			title: 'Apuntes de Cálculo, tema 1',
 			description: 'Límites y continuidad.',
