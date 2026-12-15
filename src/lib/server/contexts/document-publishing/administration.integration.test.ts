@@ -345,4 +345,21 @@ describe('the reason for a withdrawal', () => {
 		).toEqual({ ok: false, reason: 'reason-required' });
 		expect(await publishing.document(id)).toMatchObject({ state: 'published' });
 	});
+
+	it('is refused, not cut short, when longer than 2000 characters', async () => {
+		const { clock, publishing, administration } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const id = await publish(publishing, (await openAccount(clock)).id);
+
+		expect(
+			await administration.withdraw({ administratorId, documentId: id, reason: 'a'.repeat(2001) })
+		).toEqual({ ok: false, reason: 'reason-too-long' });
+		expect(await publishing.document(id)).toMatchObject({ state: 'published' });
+
+		const longest = 'a'.repeat(2000);
+		expect(
+			await administration.withdraw({ administratorId, documentId: id, reason: longest })
+		).toEqual({ ok: true });
+		expect(await administration.withdrawalReason(administratorId, id)).toBe(longest);
+	});
 });

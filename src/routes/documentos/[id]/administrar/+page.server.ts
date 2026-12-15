@@ -2,10 +2,11 @@
 // Its Contributor is sent a message by the worker.
 import { error, fail, redirect } from '@sveltejs/kit';
 import { administration, documentPublishing } from '#lib/server/web.ts';
-import type {
-	AdministratorWithdrawalRefusal,
-	Classification,
-	ReclassificationRefusal
+import {
+	WITHDRAWAL_REASON_MAX_LENGTH,
+	type AdministratorWithdrawalRefusal,
+	type Classification,
+	type ReclassificationRefusal
 } from '#lib/server/contexts/document-publishing/index.ts';
 import { DETAILS_REFUSALS, documentFormOptions, formField } from '#lib/server/document-form.ts';
 import type { Actions, PageServerLoad } from './$types';
@@ -15,6 +16,7 @@ const NOT_ADMINISTRATOR = 'Solo un administrador puede hacer esto.';
 const WITHDRAWAL_REFUSALS: Record<AdministratorWithdrawalRefusal, string> = {
 	'not-administrator': NOT_ADMINISTRATOR,
 	'reason-required': 'Escribe el motivo de la retirada.',
+	'reason-too-long': `El motivo no puede tener más de ${WITHDRAWAL_REASON_MAX_LENGTH} caracteres.`,
 	'not-found': 'No existe ese documento.',
 	'not-contributor': NOT_ADMINISTRATOR,
 	'already-withdrawn': 'Este documento ya se ha retirado.'
@@ -57,7 +59,8 @@ export const actions: Actions = {
 		});
 		if (result.ok) redirect(303, `/documentos/${params.id}/administrar`);
 		return fail(result.reason === 'not-administrator' ? 403 : 400, {
-			error: WITHDRAWAL_REFUSALS[result.reason]
+			error: WITHDRAWAL_REFUSALS[result.reason],
+			reason: formField(form, 'reason')
 		});
 	},
 

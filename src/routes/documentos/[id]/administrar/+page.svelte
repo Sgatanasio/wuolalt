@@ -68,7 +68,8 @@
 		<form method="POST" action="?/withdraw">
 			<label>
 				Motivo (solo lo ven los administradores y quien lo compartió)
-				<textarea name="reason" required></textarea>
+				<textarea name="reason" required value={form && 'reason' in form ? form.reason : ''}
+				></textarea>
 			</label>
 			<button>Retirar para siempre</button>
 			<a href={resolve('/documentos/[id]', { id: data.document.id })}>Cancelar</a>

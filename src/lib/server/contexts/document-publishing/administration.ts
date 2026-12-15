@@ -18,7 +18,7 @@ export interface AdministrationDependencies {
 }
 
 export type AdministratorWithdrawalRefusal =
-	'not-administrator' | 'reason-required' | WithdrawalRefusal;
+	'not-administrator' | 'reason-required' | 'reason-too-long' | WithdrawalRefusal;
 
 export type ReclassificationRefusal =
 	'not-administrator' | 'not-found' | 'unknown-subject' | DetailsRefusal;
@@ -36,8 +36,10 @@ export function createAdministration(dependencies: AdministrationDependencies) {
 		}): Promise<{ ok: true } | { ok: false; reason: AdministratorWithdrawalRefusal }> {
 			if (!(await members.isAdministrator(request.administratorId)))
 				return { ok: false, reason: 'not-administrator' };
-			const reason = request.reason.trim().slice(0, WITHDRAWAL_REASON_MAX_LENGTH);
+			const reason = request.reason.trim();
 			if (reason.length === 0) return { ok: false, reason: 'reason-required' };
+			if (reason.length > WITHDRAWAL_REASON_MAX_LENGTH)
+				return { ok: false, reason: 'reason-too-long' };
 			if (!isDocumentId(request.documentId)) return { ok: false, reason: 'not-found' };
 			return await withdrawDocument(dependencies, request.documentId, {
 				administratorId: request.administratorId,
