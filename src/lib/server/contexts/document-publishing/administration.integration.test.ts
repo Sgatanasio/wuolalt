@@ -84,10 +84,10 @@ function setUp() {
 
 async function publish(
 	publishing: ReturnType<typeof setUp>['publishing'],
-	contributorId: string | null
+	contributorId: string
 ): Promise<string> {
 	const published = await publishing.publish({
-		contributorId: contributorId ?? '00000000-0000-4000-8000-000000000000',
+		contributorId,
 		sharingDeclared: true,
 		pdf: await makePdf(),
 		title: 'Apuntes de Cálculo, tema 1',
@@ -225,5 +225,115 @@ describe('a message to a Contributor', () => {
 		await worker.runPass();
 
 		expect(mail.sent).toEqual([]);
+	});
+});
+
+describe('an Administrator correcting a classification', () => {
+	it('changes only what was sent, and the Contributor is sent the title and what changed', async () => {
+		const { clock, mail, publishing, administration, worker } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+
+		expect(
+			await administration.correct({
+				administratorId,
+				documentId: id,
+				classification: { subjectId: 'gii-algebra', documentType: 'exercises' }
+			})
+		).toEqual({ ok: true });
+
+		expect(await publishing.document(id)).toMatchObject({
+			title: 'Apuntes de Cálculo, tema 1',
+			subjectId: 'gii-algebra',
+			academicYear: 2025,
+			documentType: 'exercises',
+			contributorId: contributor.id
+		});
+		await worker.runPass();
+		expect(mail.sent).toHaveLength(1);
+		expect(mail.sent[0].to).toBe(contributor.email);
+		expect(mail.sent[0].text).toContain('Apuntes de Cálculo, tema 1');
+		expect(mail.sent[0].text).toContain('Álgebra Lineal');
+		expect(mail.sent[0].text).toContain('Ejercicios');
+		expect(mail.sent[0].text).not.toContain('2025');
+	});
+
+	it('refuses a Subject that does not exist and a Withdrawn Document', async () => {
+		const { clock, publishing, administration } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+
+		expect(
+			await administration.correct({
+				administratorId,
+				documentId: id,
+				classification: { subjectId: 'no-existe' }
+			})
+		).toEqual({ ok: false, reason: 'unknown-subject' });
+
+		await publishing.withdraw({ documentId: id, contributorId: contributor.id });
+		expect(
+			await administration.correct({
+				administratorId,
+				documentId: id,
+				classification: { academicYear: 2024 }
+			})
+		).toEqual({ ok: false, reason: 'not-found' });
+	});
+});
+
+describe('a Document with no Contributor', () => {
+	it('can be corrected and withdrawn by an Administrator, and no message is sent', async () => {
+		const { clock, mail, publishing, administration, worker } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const corrected = await publish(publishing, contributor.id);
+		const withdrawn = await publish(publishing, contributor.id);
+		await closeAccount(contributor.id);
+		await worker.runPass();
+
+		expect(
+			await administration.correct({
+				administratorId,
+				documentId: corrected,
+				classification: { academicYear: 2024 }
+			})
+		).toEqual({ ok: true });
+		expect(
+			await administration.withdraw({ administratorId, documentId: withdrawn, reason: 'Spam.' })
+		).toEqual({ ok: true });
+		await worker.runPass();
+
+		expect(await publishing.document(corrected)).toMatchObject({ academicYear: 2024 });
+		expect(await publishing.document(withdrawn)).toMatchObject({ state: 'withdrawn' });
+		expect(mail.sent).toEqual([]);
+	});
+});
+
+describe('the reason for a withdrawal', () => {
+	it('is seen only by Administrators', async () => {
+		const { clock, publishing, administration } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+		await administration.withdraw({ administratorId, documentId: id, reason: 'Plagio.' });
+
+		expect(await administration.withdrawalReason(administratorId, id)).toBe('Plagio.');
+		expect(await administration.withdrawalReason(contributor.id, id)).toBeNull();
+		expect(await publishing.document(id)).not.toHaveProperty('reason');
+		expect(JSON.stringify(await publishing.document(id))).not.toContain('Plagio');
+	});
+
+	it('is required', async () => {
+		const { clock, publishing, administration } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const id = await publish(publishing, (await openAccount(clock)).id);
+
+		expect(
+			await administration.withdraw({ administratorId, documentId: id, reason: '  ' })
+		).toEqual({ ok: false, reason: 'reason-required' });
+		expect(await publishing.document(id)).toMatchObject({ state: 'published' });
 	});
 });
