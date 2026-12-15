@@ -43,7 +43,7 @@ function build(clock = new FakeClock('2026-06-01T10:00:00Z')) {
 	return {
 		clock,
 		mail,
-		membership: createMembership({ db, mail, clock }),
+		membership: createMembership({ db, mail, clock, files: new FakeFileStore() }),
 		publishing: createDocumentPublishing({ db, files: new FakeFileStore(), clock, catalogue }),
 		discovery: createDiscovery({
 			db,
