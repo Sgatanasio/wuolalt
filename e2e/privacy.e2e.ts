@@ -45,7 +45,7 @@ test('the privacy notice says a closed account’s address is kept at most 24 ho
 
 	await expect(
 		page.getByText(
-			/tu correo se guarda aparte durante un máximo de 24 horas, solo para pedir a Brevo que borre sus registros de tu dirección/
+			'tu correo se guarda aparte durante un máximo de 24 horas, solo para pedir a Brevo que borre sus registros de tu dirección'
 		)
 	).toBeVisible();
 });
