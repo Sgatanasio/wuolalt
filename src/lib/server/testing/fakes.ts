@@ -50,9 +50,18 @@ export class FakeFileStore implements FileStore {
 		return Promise.resolve();
 	}
 
-	get(key: string): Promise<Uint8Array | null> {
+	stream(key: string): Promise<ReadableStream<Uint8Array> | null> {
 		const bytes = this.files.get(key);
-		return Promise.resolve(bytes ? bytes.slice() : null);
+		if (!bytes) return Promise.resolve(null);
+		const copy = bytes.slice();
+		return Promise.resolve(
+			new ReadableStream<Uint8Array>({
+				start(controller) {
+					controller.enqueue(copy);
+					controller.close();
+				}
+			})
+		);
 	}
 
 	delete(key: string): Promise<void> {
