@@ -9,6 +9,6 @@ The Academic Catalogue owns Subjects and Document Publishing uses them, yet a Pu
 
 ## Consequences
 
-- It limits how far apart the two contexts can be built. The architecture must either make the check and the change one indivisible step, or have the Academic Catalogue hold a claim on a Subject before a Document uses it. ADR-0008 chooses the first, with a foreign key.
+- It limits how far apart the two contexts can be built. The architecture must either make the check and the change one indivisible step, or have the Academic Catalogue hold a claim on a Subject before a Document uses it. That choice is left open.
 - Announcing a removal after the fact can't satisfy this rule.
 - It applies to publishing, to correcting a Document's Subject, and to removing a Subject or a Degree. Whichever comes first wins and the other is refused.

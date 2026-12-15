@@ -38,7 +38,7 @@ The supplier's model shapes the dependent's. Nothing depends on Discovery.
 
 **Membership owns facts, not permissions.** The other contexts ask it at the moment someone acts, then apply their own rule. "A Blocked Member can't publish but can still withdraw" belongs to Document Publishing.
 
-**A Subject in use can't be removed.** The rule belongs to the Academic Catalogue, which asks "is this Subject in use?" in its own words. Document Publishing answers. The Academic Catalogue never learns what a Document is, so the dependency still runs one way. Removing a Degree removes its Subjects with it, and removing a University removes its Degrees, all or nothing: if any Subject is in use, nothing is removed.
+**A Subject in use can't be removed.** The rule belongs to the Academic Catalogue, which asks "is this Subject in use?" in its own words. Document Publishing answers. The Academic Catalogue never learns what a Document is, so the dependency still runs one way.
 
 A Published Document's Subject must exist at every moment, so a removal can never slip in between checking a Subject and using it (ADR-0005). Every other rule that relies on another context is checked once, when someone acts, and the result stands.
 
