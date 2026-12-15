@@ -4,6 +4,7 @@
 // PostgreSQL schema, "membership".
 export {
 	createMembership,
+	PUBLIC_NAME_MAX_LENGTH,
 	SESSION_DAYS,
 	type Member,
 	type Membership,

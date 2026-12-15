@@ -23,7 +23,14 @@ export interface Session {
 	expiresAt: Date;
 }
 
-export type SignInResult = { ok: true; session: Session } | { ok: false; reason: 'invalid-code' };
+export type SignInResult =
+	| { ok: true; session: Session }
+	| {
+			ok: false;
+			reason: 'invalid-code' | 'public-name-required' | 'public-name-invalid' | 'public-name-taken';
+	  };
+
+export const PUBLIC_NAME_MAX_LENGTH = 40;
 
 export interface Member {
 	id: string;
@@ -42,6 +49,15 @@ function normalise(email: string): string {
 
 function isUcoAddress(email: string): boolean {
 	return /^[^\s@]+@uco\.es$/.test(email);
+}
+
+function isValidPublicName(publicName: string): boolean {
+	return publicName.length > 0 && publicName.length <= PUBLIC_NAME_MAX_LENGTH;
+}
+
+/** A Prisma unique-constraint violation (P2002). */
+function isUniqueViolation(error: unknown): boolean {
+	return typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002';
 }
 
 function codeHash(email: string, code: string): string {
@@ -85,16 +101,33 @@ export function createMembership({ db, mail, clock }: MembershipDependencies) {
 			});
 			if (!found) return { ok: false, reason: 'invalid-code' };
 
-			const publicName = attempt.publicName?.trim() ?? '';
-			const member = await db.member.create({
-				data: { email, publicName, publicNameKey: publicName.toLowerCase(), createdAt: now }
-			});
-			await db.signInCode.delete({ where: { id: found.id } });
+			const existing = await db.member.findUnique({ where: { email } });
+			let memberId = existing?.id;
+			if (!memberId) {
+				const publicName = attempt.publicName?.trim();
+				if (publicName === undefined) return { ok: false, reason: 'public-name-required' };
+				if (!isValidPublicName(publicName)) return { ok: false, reason: 'public-name-invalid' };
+				try {
+					const created = await db.member.create({
+						data: { email, publicName, publicNameKey: publicName.toLowerCase(), createdAt: now }
+					});
+					memberId = created.id;
+				} catch (error) {
+					if (isUniqueViolation(error)) return { ok: false, reason: 'public-name-taken' };
+					throw error;
+				}
+			}
 
 			const token = randomBytes(32).toString('base64url');
 			const expiresAt = new Date(now.getTime() + SESSION_DAYS * DAY);
-			await db.session.create({ data: { tokenHash: hash(token), memberId: member.id, expiresAt } });
-			return { ok: true, session: { token, expiresAt } };
+			// Erasing the code and opening the session together means a code used twice at once
+			// opens only one session.
+			return await db.$transaction(async (tx): Promise<SignInResult> => {
+				const used = await tx.signInCode.deleteMany({ where: { id: found.id } });
+				if (used.count === 0) return { ok: false, reason: 'invalid-code' };
+				await tx.session.create({ data: { tokenHash: hash(token), memberId, expiresAt } });
+				return { ok: true, session: { token, expiresAt } };
+			});
 		},
 
 		/** The Member signed in with this session token, or `null` if it is unknown or expired. */

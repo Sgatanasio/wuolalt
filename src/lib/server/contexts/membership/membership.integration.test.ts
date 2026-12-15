@@ -14,6 +14,12 @@ function newAddress(): string {
 	return `i${addresses}x${Date.now()}@uco.es`;
 }
 
+let names = 0;
+function newName(): string {
+	names += 1;
+	return `Nombre ${names} ${Date.now()}`;
+}
+
 function codeIn(text: string): string {
 	const match = /\b(\d{6})\b/.exec(text);
 	if (!match) throw new Error('no code in the email');
@@ -57,5 +63,88 @@ describe('signing in', () => {
 		if (!signedIn.ok) return;
 		const member = await membership.memberForSession(signedIn.session.token);
 		expect(member).toMatchObject({ publicName: 'Ana', isAdministrator: false });
+	});
+
+	it('accepts a code only once', async () => {
+		const { mail, membership } = setUp();
+		const email = newAddress();
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+		const code = codeIn(mail.sent[0].text);
+
+		expect((await membership.signIn({ email, code, publicName: newName() })).ok).toBe(true);
+		expect(await membership.signIn({ email, code })).toEqual({ ok: false, reason: 'invalid-code' });
+	});
+
+	it('refuses a code once 10 minutes have passed', async () => {
+		const { clock, mail, membership } = setUp();
+		const email = newAddress();
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+
+		clock.advance(10 * 60_000);
+
+		expect(
+			await membership.signIn({ email, code: codeIn(mail.sent[0].text), publicName: newName() })
+		).toEqual({ ok: false, reason: 'invalid-code' });
+	});
+
+	it('signs a returning Member in without asking for a Public Name again', async () => {
+		const { mail, membership } = setUp();
+		const email = newAddress();
+		const publicName = newName();
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+		await membership.signIn({ email, code: codeIn(mail.sent[0].text), publicName });
+
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+		const again = await membership.signIn({ email, code: codeIn(mail.sent[1].text) });
+
+		expect(again.ok).toBe(true);
+		if (!again.ok) return;
+		expect(await membership.memberForSession(again.session.token)).toMatchObject({ publicName });
+	});
+
+	it('asks for a Public Name on the first sign-in and keeps the code for the next try', async () => {
+		const { mail, membership } = setUp();
+		const email = newAddress();
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+		const code = codeIn(mail.sent[0].text);
+
+		expect(await membership.signIn({ email, code })).toEqual({
+			ok: false,
+			reason: 'public-name-required'
+		});
+		expect((await membership.signIn({ email, code, publicName: newName() })).ok).toBe(true);
+	});
+
+	it('refuses a Public Name already taken by an open account, whatever its case', async () => {
+		const { mail, membership } = setUp();
+		const taken = newName();
+		const first = newAddress();
+		await membership.requestCode({ email: first, ip: '192.0.2.1' });
+		await membership.signIn({ email: first, code: codeIn(mail.sent[0].text), publicName: taken });
+
+		const second = newAddress();
+		await membership.requestCode({ email: second, ip: '192.0.2.1' });
+		const code = codeIn(mail.sent[1].text);
+
+		expect(
+			await membership.signIn({ email: second, code, publicName: taken.toUpperCase() })
+		).toEqual({ ok: false, reason: 'public-name-taken' });
+		expect((await membership.signIn({ email: second, code, publicName: newName() })).ok).toBe(
+			true
+		);
+	});
+
+	it('refuses a blank Public Name or one longer than 40 characters', async () => {
+		const { mail, membership } = setUp();
+		const email = newAddress();
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+		const code = codeIn(mail.sent[0].text);
+
+		for (const publicName of ['   ', 'x'.repeat(41)]) {
+			expect(await membership.signIn({ email, code, publicName })).toEqual({
+				ok: false,
+				reason: 'public-name-invalid'
+			});
+		}
 	});
 });
