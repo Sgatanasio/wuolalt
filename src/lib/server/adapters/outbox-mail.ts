@@ -12,6 +12,9 @@ export function createOutboxMail(dir: string): Mail {
 			// Named by time first so the newest message sorts last.
 			const name = `${Date.now().toString().padStart(15, '0')}-${randomUUID()}.json`;
 			await writeFile(path.join(dir, name), JSON.stringify(message));
-		}
+		},
+
+		// The outbox keeps no logs of its own; its files are development data.
+		async eraseLogsFor() {}
 	};
 }

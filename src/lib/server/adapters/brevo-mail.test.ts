@@ -27,10 +27,15 @@ async function stubBrevo(status: number, body: unknown) {
 				method: request.method,
 				url: request.url,
 				headers: request.headers,
-				body: JSON.parse(raw) as unknown
+				body: raw ? (JSON.parse(raw) as unknown) : undefined
 			});
-			response.writeHead(status, { 'content-type': 'application/json' });
-			response.end(JSON.stringify(body));
+			if (body === undefined) {
+				response.writeHead(status);
+				response.end();
+			} else {
+				response.writeHead(status, { 'content-type': 'application/json' });
+				response.end(JSON.stringify(body));
+			}
 		});
 	});
 	await new Promise<void>((resolve) => server!.listen(0, '127.0.0.1', resolve));
@@ -100,5 +105,49 @@ describe('the Brevo mail adapter', () => {
 		});
 
 		await expect(mail.send(message)).rejects.toThrow('Brevo could not be reached');
+	});
+});
+
+describe("erasing Brevo's logs for an address", () => {
+	function mailOn(baseUrl: string) {
+		return createBrevoMail({
+			apiKey: 'xkeysib-test',
+			sender: { email: 'no-responder@wuolalt.example', name: 'wuolalt' },
+			baseUrl
+		});
+	}
+
+	it('asks Brevo to delete the logs of that address with the API key', async () => {
+		// Brevo answers 204 with no body (DELETE /v3/smtp/log/{email}).
+		const brevo = await stubBrevo(204, undefined);
+
+		await mailOn(brevo.baseUrl).eraseLogsFor('ana+x@uco.es');
+
+		expect(brevo.received).toHaveLength(1);
+		const [request] = brevo.received;
+		expect(request.method).toBe('DELETE');
+		expect(request.url).toBe('/v3/smtp/log/ana%2Bx%40uco.es');
+		expect(request.headers['api-key']).toBe('xkeysib-test');
+	});
+
+	it('counts an address with no logs left as erased', async () => {
+		const brevo = await stubBrevo(404, { code: 'document_not_found', message: 'not found' });
+
+		await expect(mailOn(brevo.baseUrl).eraseLogsFor('ana@uco.es')).resolves.toBeUndefined();
+	});
+
+	it('fails when Brevo refuses, without quoting the address', async () => {
+		const brevo = await stubBrevo(500, { code: 'internal_error', message: 'ana@uco.es' });
+
+		const erasing = mailOn(brevo.baseUrl).eraseLogsFor('ana@uco.es');
+
+		await expect(erasing).rejects.toThrow('Brevo answered 500');
+		expect(String(await erasing.catch((e: unknown) => e))).not.toContain('ana@uco.es');
+	});
+
+	it('fails when Brevo can not be reached', async () => {
+		await expect(mailOn('http://127.0.0.1:1').eraseLogsFor('ana@uco.es')).rejects.toThrow(
+			'Brevo could not be reached'
+		);
 	});
 });

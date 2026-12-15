@@ -32,8 +32,16 @@ export class FakeAlerts implements Alerts {
 
 export class FakeMail implements Mail {
 	readonly sent: MailMessage[] = [];
-	/** While `true`, sending fails as if the email service were down. */
+	/** The addresses whose logs the email service was asked to erase, in order. */
+	readonly erasedLogs: string[] = [];
+	/** While `true`, sending and erasing fail as if the email service were down. */
 	failing = false;
+
+	eraseLogsFor(address: string): Promise<void> {
+		if (this.failing) return Promise.reject(new Error('the email service is down'));
+		this.erasedLogs.push(address);
+		return Promise.resolve();
+	}
 
 	send(message: MailMessage): Promise<void> {
 		if (this.failing) return Promise.reject(new Error('the email service is down'));
