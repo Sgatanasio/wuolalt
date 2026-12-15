@@ -1,6 +1,7 @@
 // Reading Documents, for the routes and for the other contexts' re-read passes (ADR-0008).
 import type { Database } from '../../db';
-import type { DocumentState, DocumentType, PublishedDocument } from './publishing';
+import type { DocumentType } from './details';
+import type { DocumentState, PublishedDocument } from './publishing';
 
 type DocumentRow = Awaited<ReturnType<Database['document']['findFirstOrThrow']>>;
 
@@ -21,12 +22,26 @@ export function toDocumentState(row: DocumentRow): DocumentState {
 	};
 }
 
+/** A row known to be Published, as its details. */
+function toPublishedDocument(row: DocumentRow): PublishedDocument {
+	return toDocumentState(row) as PublishedDocument;
+}
+
 export function createDocumentListing(db: Database) {
 	return {
 		/** Every Document that is Published now, as it is now. */
 		async publishedDocuments(): Promise<PublishedDocument[]> {
 			const rows = await db.document.findMany({ where: { state: 'published' } });
-			return rows.map((row) => toDocumentState(row) as PublishedDocument);
+			return rows.map(toPublishedDocument);
+		},
+
+		/** The Documents this Contributor has Published, newest first. Withdrawn ones are gone. */
+		async documentsOf(contributorId: string): Promise<PublishedDocument[]> {
+			const rows = await db.document.findMany({
+				where: { state: 'published', contributorId },
+				orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }]
+			});
+			return rows.map(toPublishedDocument);
 		}
 	};
 }

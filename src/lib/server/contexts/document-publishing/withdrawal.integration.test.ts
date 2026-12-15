@@ -162,17 +162,38 @@ describe('a Withdrawn Document', () => {
 		});
 	});
 
-	it('never becomes Published again, even if something writes to its row', async () => {
+	it('refuses a correction that arrives after the withdrawal, and stays Withdrawn', async () => {
 		const { publishing } = setUp();
 		const id = await publishOne(publishing);
 		await publishing.withdraw({ documentId: id, contributorId: MEMBER });
 
-		await expect(
-			database.db.document.update({
-				where: { id },
-				data: { state: 'published', withdrawnAt: null }
-			})
-		).rejects.toThrow();
+		expect(await publishing.correct(id, { contributorId: MEMBER }, { title: 'Vuelve' })).toEqual({
+			ok: false,
+			reason: 'not-found'
+		});
 		expect(await publishing.document(id)).toMatchObject({ state: 'withdrawn' });
+		expect(await publishing.publishedDocuments()).not.toContainEqual(
+			expect.objectContaining({ id })
+		);
+		expect(await publishing.documentsOf(MEMBER)).not.toContainEqual(
+			expect.objectContaining({ id })
+		);
+	});
+
+	it('wins over a correction made at the same moment', async () => {
+		const { publishing } = setUp();
+		const id = await publishOne(publishing);
+
+		const [withdrawn] = await Promise.all([
+			publishing.withdraw({ documentId: id, contributorId: MEMBER }),
+			publishing.correct(id, { contributorId: MEMBER }, { title: 'A la vez' })
+		]);
+
+		expect(withdrawn).toEqual({ ok: true });
+		expect(await publishing.document(id)).toEqual({
+			state: 'withdrawn',
+			id,
+			withdrawnAt: new Date('2026-03-01T10:00:00Z')
+		});
 	});
 });

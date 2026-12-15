@@ -53,6 +53,7 @@
 	</p>
 
 	{#if data.isContributor}
+		<p><a href={resolve('/documentos/[id]/corregir', { id: data.document.id })}>Corregir</a></p>
 		<p>
 			<a href={resolve('/documentos/[id]/retirar', { id: data.document.id })}>
 				Retirar el documento

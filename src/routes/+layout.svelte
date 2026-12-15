@@ -14,6 +14,7 @@
 	<a href={resolve('/')}>wuolalt</a>
 	{#if data.publicName}
 		<a href={resolve('/publicar')}>Publicar</a>
+		<a href={resolve('/mis-documentos')}>Mis documentos</a>
 		<span>{data.publicName}</span>
 		<form method="POST" action={resolve('/salir')}>
 			<button>Salir</button>
