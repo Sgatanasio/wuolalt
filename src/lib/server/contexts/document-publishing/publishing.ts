@@ -6,7 +6,7 @@ import type { FileStore } from '../../ports/file-store';
 import type { AcademicCatalogue } from '../academic-catalogue';
 import { createCorrection } from './correction';
 import { createDocumentListing, toPublishedDocument } from './listing';
-import { checkAllDetails, type DetailsRefusal, type DocumentType } from './details';
+import { checkAllDetails, isDocumentId, type DetailsRefusal, type DocumentType } from './details';
 import { preparePdf, type PdfRefusal } from './pdf';
 
 export interface DocumentPublishingDependencies {
@@ -48,8 +48,6 @@ export interface PublishedDocument {
 	contributorId: string | null;
 	publishedAt: Date;
 }
-
-const IDENTITY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function createDocumentPublishing({
 	db,
@@ -101,14 +99,14 @@ export function createDocumentPublishing({
 
 		/** A Published Document's details, or `null` when there is no such Document. */
 		async document(id: string): Promise<PublishedDocument | null> {
-			if (!IDENTITY.test(id)) return null;
+			if (!isDocumentId(id)) return null;
 			const row = await db.document.findUnique({ where: { id } });
 			return row ? toPublishedDocument(row) : null;
 		},
 
 		/** A Published Document's PDF to stream, or `null` when it isn't Published. */
 		async openPdf(id: string): Promise<ReadableStream<Uint8Array> | null> {
-			if (!IDENTITY.test(id)) return null;
+			if (!isDocumentId(id)) return null;
 			const row = await db.document.findUnique({ where: { id }, select: { fileKey: true } });
 			return row ? await files.stream(row.fileKey) : null;
 		}

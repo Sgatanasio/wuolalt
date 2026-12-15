@@ -71,6 +71,11 @@ async function publish(
 	return published.documentId;
 }
 
+async function bytesOf(stream: ReadableStream<Uint8Array> | null): Promise<Uint8Array> {
+	if (!stream) throw new Error('no PDF');
+	return new Uint8Array(await new Response(stream).arrayBuffer());
+}
+
 describe('a Contributor correcting their Document', () => {
 	it('changes only the details sent', async () => {
 		const { publishing } = setUp();
@@ -89,5 +94,108 @@ describe('a Contributor correcting their Document', () => {
 			documentType: 'notes',
 			contributorId: contributor
 		});
+	});
+
+	it('lets the later correction win for a detail, and keeps the details it did not send', async () => {
+		const { publishing } = setUp();
+		const contributor = newMember();
+		const by = { contributorId: contributor };
+		const id = await publish(publishing, { contributorId: contributor });
+
+		await publishing.correct(id, by, { title: 'Primero', academicYear: 2024 });
+		await publishing.correct(id, by, { title: 'Segundo', documentType: 'exercises' });
+
+		expect(await publishing.document(id)).toMatchObject({
+			title: 'Segundo',
+			academicYear: 2024,
+			documentType: 'exercises'
+		});
+	});
+
+	it('moves it to another Subject, clears its description, and trims what it sends', async () => {
+		const { publishing } = setUp();
+		const contributor = newMember();
+		const id = await publish(publishing, { contributorId: contributor });
+
+		expect(
+			await publishing.correct(
+				id,
+				{ contributorId: contributor },
+				{ subjectId: 'gii-algebra', description: '   ', title: '  Álgebra  ' }
+			)
+		).toEqual({ ok: true });
+
+		expect(await publishing.document(id)).toMatchObject({
+			subjectId: 'gii-algebra',
+			description: null,
+			title: 'Álgebra'
+		});
+	});
+
+	it('never changes its PDF', async () => {
+		const { publishing } = setUp();
+		const contributor = newMember();
+		const id = await publish(publishing, { contributorId: contributor });
+		const before = await bytesOf(await publishing.openPdf(id));
+
+		const correction = { title: 'Otro', pdf: await makePdf({ author: 'Otra persona' }) };
+		expect(await publishing.correct(id, { contributorId: contributor }, correction)).toEqual({
+			ok: true
+		});
+
+		expect(await bytesOf(await publishing.openPdf(id))).toEqual(before);
+	});
+
+	it.each([
+		['a blank title', { title: ' ' }, 'title-required'],
+		['a title over 200 characters', { title: 'a'.repeat(201) }, 'title-too-long'],
+		[
+			'a description over 5000 characters',
+			{ description: 'a'.repeat(5001) },
+			'description-too-long'
+		],
+		['an unknown Document Type', { documentType: 'novel' }, 'unknown-document-type'],
+		['an Academic Year that has not started', { academicYear: 2027 }, 'invalid-academic-year'],
+		['a Subject that does not exist', { subjectId: 'gii-alquimia' }, 'unknown-subject']
+	] as const)('is refused with %s, and nothing changes', async (_, correction, reason) => {
+		const { publishing } = setUp();
+		const contributor = newMember();
+		const id = await publish(publishing, { contributorId: contributor });
+		const before = await publishing.document(id);
+
+		expect(
+			await publishing.correct(id, { contributorId: contributor }, { title: 'Otro', ...correction })
+		).toEqual({ ok: false, reason });
+
+		expect(await publishing.document(id)).toEqual(before);
+	});
+});
+
+describe("correcting someone else's Document", () => {
+	it('is refused, and nothing changes', async () => {
+		const { publishing } = setUp();
+		const id = await publish(publishing);
+		const before = await publishing.document(id);
+
+		expect(await publishing.correct(id, { contributorId: newMember() }, { title: 'Mío' })).toEqual({
+			ok: false,
+			reason: 'not-found'
+		});
+		expect(await publishing.correct(id, { contributorId: null }, { title: 'Mío' })).toEqual({
+			ok: false,
+			reason: 'no-member'
+		});
+
+		expect(await publishing.document(id)).toEqual(before);
+	});
+
+	it('is refused for a Document that does not exist', async () => {
+		const { publishing } = setUp();
+		const by = { contributorId: newMember() };
+		for (const id of ['00000000-0000-4000-8000-00000000dead', 'not-an-identity'])
+			expect(await publishing.correct(id, by, { title: 'Mío' })).toEqual({
+				ok: false,
+				reason: 'not-found'
+			});
 	});
 });

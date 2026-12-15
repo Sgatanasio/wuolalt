@@ -1,5 +1,12 @@
 // A Document's details as they are stored, and the rules they meet whether published or corrected.
 
+const IDENTITY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** Whether this could be a Document's identity, so the database is not asked for one that can't. */
+export function isDocumentId(id: string): boolean {
+	return IDENTITY.test(id);
+}
+
 export const DOCUMENT_TYPES = ['notes', 'solved-exam', 'exercises', 'formula-sheet'] as const;
 export type DocumentType = (typeof DOCUMENT_TYPES)[number];
 
@@ -51,8 +58,7 @@ export function checkDetails(
 		details.description = description || null;
 	}
 	if (input.documentType !== undefined) {
-		if (!isDocumentType(input.documentType))
-			return { ok: false, reason: 'unknown-document-type' };
+		if (!isDocumentType(input.documentType)) return { ok: false, reason: 'unknown-document-type' };
 		details.documentType = input.documentType;
 	}
 	if (input.academicYear !== undefined) {

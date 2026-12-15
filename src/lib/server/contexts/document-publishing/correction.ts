@@ -3,7 +3,7 @@
 import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { AcademicCatalogue } from '../academic-catalogue';
-import { checkDetails, type DetailsInput, type DetailsRefusal } from './details';
+import { checkDetails, isDocumentId, type DetailsInput, type DetailsRefusal } from './details';
 
 /** The details to change. Those left out stay as they are. */
 export interface Correction extends DetailsInput {
@@ -38,6 +38,7 @@ export function createCorrection({ db, clock, catalogue }: CorrectionDependencie
 			correction: Correction
 		): Promise<CorrectionResult> {
 			if (corrector.contributorId === null) return { ok: false, reason: 'no-member' };
+			if (!isDocumentId(documentId)) return { ok: false, reason: 'not-found' };
 			const checked = checkDetails(correction, clock.now());
 			if (!checked.ok) return checked;
 			if (
