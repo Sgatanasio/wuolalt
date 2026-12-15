@@ -58,7 +58,8 @@ test('a Member closes their account after a warning, and their Document stays wi
 	await page.getByRole('button', { name: 'Enviarme un código' }).click();
 	await page.getByLabel('Código').fill(await signInCodeSentTo(email));
 	await page.getByRole('button', { name: 'Entrar' }).click();
-	await page.getByLabel('Nombre público').fill(`${publicName} de vuelta`);
+	const returning = `Vuelve ${Date.now()}`;
+	await page.getByLabel('Nombre público').fill(returning);
 	await page.getByRole('button', { name: 'Abrir mi cuenta' }).click();
-	await expect(page.getByRole('banner')).toContainText(`${publicName} de vuelta`);
+	await expect(page.getByRole('banner')).toContainText(returning);
 });
