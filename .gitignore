@@ -26,3 +26,4 @@ vite.config.ts.timestamp-*
 test-results
 /src/lib/server/db/generated
 playwright-report
+/.e2e-outbox
