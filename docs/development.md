@@ -96,5 +96,6 @@ After `page.goto` to a page with a form, pass `{ waitUntil: 'networkidle' }` bef
 - Prisma 7 has no URL in `schema.prisma`; it is in `prisma.config.ts`, which reads `DATABASE_URL`. The client talks to PostgreSQL through `@prisma/adapter-pg`.
 - `prisma` is a runtime dependency so the image can run migrations.
 - MinIO no longer publishes Docker images, and `minio/minio` can't be pulled. Tests, `e2e/serve.ts` and Compose use the community fork's build, `pgsty/minio`.
+- Every image is pinned by digest, with its tag kept for reading: `node` in the `Dockerfile`, PostgreSQL and MinIO in `compose.yaml`. Tests and `e2e/serve.ts` start the images named in `compose.yaml` (`src/lib/server/testing/images.ts`), so change them there only. Dependabot (`.github/dependabot.yml`) proposes new digests.
 - pdf-lib only reports encryption reliably when loaded with `ignoreEncryption: true` and then asked `isEncrypted`; loading an encrypted PDF otherwise can fail as if it were invalid.
 - The boundary test (`src/lib/server/contexts/boundaries.test.ts`) writes throwaway files into the context folders while it runs, because ESLint's type-aware parser and import resolver only work on files that exist. If a run is killed, delete any `__boundaries-test-*` files it left behind.

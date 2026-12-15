@@ -1,8 +1,9 @@
 # Local development: the database and a MinIO bucket standing in for Scaleway.
 # `docker compose up -d`, then `pnpm db:migrate`.
+# The images are pinned by digest, and the tests start the same ones (src/lib/server/testing/images.ts).
 services:
   postgres:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
     environment:
       POSTGRES_USER: wuolalt
       POSTGRES_PASSWORD: wuolalt
@@ -14,7 +15,7 @@ services:
   # MinIO no longer publishes images; this is the community fork's build of it. The folder
   # made before it starts becomes the bucket "wuolalt".
   minio:
-    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z
+    image: pgsty/minio:RELEASE.2026-08-04T00-00-00Z@sha256:b6bfe7239bfc83fb90d31612d9704d86039dd714f7904b3f1ad68f211e602372
     entrypoint: ['sh', '-c', 'mkdir -p /data/wuolalt && exec minio server /data']
     environment:
       MINIO_ROOT_USER: wuolalt

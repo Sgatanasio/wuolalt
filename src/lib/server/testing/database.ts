@@ -2,6 +2,7 @@
 import { PostgreSqlContainer, type StartedPostgreSqlContainer } from '@testcontainers/postgresql';
 import { execFileSync } from 'node:child_process';
 import { createDatabase, type Database } from '../db';
+import { POSTGRES_IMAGE } from './images';
 
 export interface TestDatabase {
 	db: Database;
@@ -11,7 +12,7 @@ export interface TestDatabase {
 }
 
 export async function startTestDatabase(): Promise<TestDatabase> {
-	const container = await new PostgreSqlContainer('postgres:17-alpine').start();
+	const container = await new PostgreSqlContainer(POSTGRES_IMAGE).start();
 	const url = container.getConnectionUri();
 	execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], {
 		env: { ...process.env, DATABASE_URL: url },

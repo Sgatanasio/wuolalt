@@ -3,6 +3,7 @@
 // fork's build of it. Never point a test at a real cloud service.
 import { CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import { MinioContainer } from '@testcontainers/minio';
+import { MINIO_IMAGE } from './images';
 
 export interface TestBucket {
 	endpoint: string;
@@ -14,7 +15,7 @@ export interface TestBucket {
 }
 
 export async function startTestBucket(bucket = 'wuolalt-test'): Promise<TestBucket> {
-	const container = await new MinioContainer('pgsty/minio:RELEASE.2026-08-04T00-00-00Z').start();
+	const container = await new MinioContainer(MINIO_IMAGE).start();
 	const settings = {
 		endpoint: container.getConnectionUrl(),
 		region: 'us-east-1',

@@ -6,7 +6,7 @@
 #                  node build/revoke-administrator.js <email>
 #   migrations: node_modules/.bin/prisma migrate deploy
 
-FROM node:26-slim AS base
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818 AS base
 RUN npm install --global pnpm@10.34.10
 WORKDIR /app
 
@@ -20,7 +20,7 @@ FROM base AS production-dependencies
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 RUN pnpm install --frozen-lockfile --prod
 
-FROM node:26-slim
+FROM node:26-slim@sha256:d1bc497dd8ceb2b022365a924f667bca16d1cfe64079911ede70f426a8346818
 ENV NODE_ENV=production
 # Room for a 50 MB PDF and the rest of the publishing form.
 ENV BODY_SIZE_LIMIT=60M

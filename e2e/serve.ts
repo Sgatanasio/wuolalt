@@ -8,13 +8,13 @@ import { MinioContainer } from '@testcontainers/minio';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
 import { rmSync } from 'node:fs';
+import { MINIO_IMAGE, POSTGRES_IMAGE } from '../src/lib/server/testing/images.ts';
 import { OUTBOX_DIR } from './outbox.ts';
 
 const PORT = process.env.E2E_PORT ?? '4173';
 
-const container = await new PostgreSqlContainer('postgres:17-alpine').start();
-// MinIO no longer publishes images; this is the community fork's build of it.
-const minio = await new MinioContainer('pgsty/minio:RELEASE.2026-08-04T00-00-00Z').start();
+const container = await new PostgreSqlContainer(POSTGRES_IMAGE).start();
+const minio = await new MinioContainer(MINIO_IMAGE).start();
 const s3 = {
 	S3_ENDPOINT: minio.getConnectionUrl(),
 	S3_REGION: 'us-east-1',
