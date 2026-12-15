@@ -3,8 +3,8 @@
 import { createDatabase, type Database } from './db';
 import { createAcademicCatalogue } from './contexts/academic-catalogue';
 import { createDiscovery } from './contexts/discovery';
-import { createMembership } from './contexts/membership';
-import { createDocumentPublishing } from './contexts/document-publishing';
+import { createMembership, createPublicNames } from './contexts/membership';
+import { createDocumentListing, createDocumentPublishing } from './contexts/document-publishing';
 import { createBrevoMail } from './adapters/brevo-mail';
 import { createS3FileStore } from './adapters/s3-file-store';
 import type { FileStore } from './ports/file-store';
@@ -25,7 +25,12 @@ export function database(): Database {
 }
 
 export function discovery() {
-	return createDiscovery({ db: database(), catalogue: createAcademicCatalogue(database()) });
+	return createDiscovery({
+		db: database(),
+		catalogue: createAcademicCatalogue(database()),
+		documents: createDocumentListing(database()),
+		members: createPublicNames(database())
+	});
 }
 
 let mail: Mail | undefined;

@@ -137,6 +137,23 @@ model DiscoverySubject {
   @@schema("discovery")
 }
 
+/// Discovery's copy of a Published Document: only what a Subject's list shows. A Document that is
+/// no longer Published, and a Public Name whose account has closed, are erased by the next pass.
+model DiscoveryDocument {
+  id           String   @id @db.Uuid
+  subjectId    String   @map("subject_id")
+  title        String
+  documentType String   @map("document_type")
+  academicYear Int      @map("academic_year")
+  publishedAt  DateTime @map("published_at") @db.Timestamptz(3)
+  /// The Contributor's Public Name, or `null` when the Document has no Contributor.
+  contributor  String?
+
+  @@index([subjectId])
+  @@map("document")
+  @@schema("discovery")
+}
+
 // Document Publishing
 
 /// A Published Document. Its PDF is in the file store under `fileKey` and never changes

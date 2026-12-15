@@ -5,6 +5,8 @@ import { createDatabase } from '../db';
 import { createWorker } from '.';
 import { createAcademicCatalogue } from '../contexts/academic-catalogue';
 import { createDiscovery } from '../contexts/discovery';
+import { createDocumentListing } from '../contexts/document-publishing';
+import { createPublicNames } from '../contexts/membership';
 
 describe('worker pass', () => {
 	let database: TestDatabase;
@@ -43,7 +45,12 @@ describe('worker pass', () => {
 
 		await worker.runPass();
 
-		const discovery = createDiscovery({ db: database.db, catalogue });
+		const discovery = createDiscovery({
+			db: database.db,
+			catalogue,
+			documents: createDocumentListing(database.db),
+			members: createPublicNames(database.db)
+		});
 		expect(await discovery.universities()).toEqual([{ id: 'uco', name: 'Universidad de Córdoba' }]);
 	});
 

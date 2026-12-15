@@ -43,8 +43,18 @@ export interface SubjectPage {
 	university: UniversityView;
 	degree: DegreeView;
 	subject: SubjectView;
-	/** Listed once Documents can be Published; until then a Subject has none. */
-	documents: never[];
+	/** Newest Academic Year first, then most recently Published first. */
+	documents: DocumentInList[];
+}
+
+export interface DocumentInList {
+	id: string;
+	title: string;
+	documentType: string;
+	/** The year the Academic Year starts in: 2025 is 2025–26. */
+	academicYear: number;
+	/** The Contributor's Public Name, or `null` when the Document has no Contributor. */
+	contributor: string | null;
 }
 
 const collator = new Intl.Collator('es', { sensitivity: 'base', numeric: true });
@@ -94,6 +104,11 @@ export function createBrowsing(db: Database) {
 					...university
 				}));
 			if (!found || !parentDegree || !parentUniversity) return null;
+			const documents = await db.discoveryDocument.findMany({
+				where: { subjectId: id },
+				orderBy: [{ academicYear: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }],
+				select: { id: true, title: true, documentType: true, academicYear: true, contributor: true }
+			});
 			return {
 				university: parentUniversity,
 				degree: { id: parentDegree.id, code: parentDegree.code, name: parentDegree.name },
@@ -103,7 +118,7 @@ export function createBrowsing(db: Database) {
 					name: found.name,
 					yearOfStudy: found.yearOfStudy
 				},
-				documents: []
+				documents
 			};
 		}
 	};

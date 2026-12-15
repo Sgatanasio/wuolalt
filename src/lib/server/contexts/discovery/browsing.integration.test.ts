@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { startTestDatabase, type TestDatabase } from '../../testing/database';
 import { createAcademicCatalogue } from '../academic-catalogue';
+import { createDocumentListing } from '../document-publishing';
+import { createPublicNames } from '../membership';
 import { createDiscovery } from '.';
 
 let database: TestDatabase;
@@ -9,7 +11,15 @@ afterAll(async () => await database?.stop());
 
 function build() {
 	const catalogue = createAcademicCatalogue(database.db);
-	return { catalogue, discovery: createDiscovery({ db: database.db, catalogue }) };
+	return {
+		catalogue,
+		discovery: createDiscovery({
+			db: database.db,
+			catalogue,
+			documents: createDocumentListing(database.db),
+			members: createPublicNames(database.db)
+		})
+	};
 }
 
 const uco = { id: 'uco', name: 'Universidad de Córdoba' };

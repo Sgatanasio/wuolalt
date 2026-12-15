@@ -4,6 +4,7 @@ import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { FileStore } from '../../ports/file-store';
 import type { AcademicCatalogue } from '../academic-catalogue';
+import { createDocumentListing, toPublishedDocument } from './listing';
 import { preparePdf, type PdfRefusal } from './pdf';
 
 export interface DocumentPublishingDependencies {
@@ -107,6 +108,8 @@ export function createDocumentPublishing({
 	catalogue
 }: DocumentPublishingDependencies) {
 	return {
+		...createDocumentListing(db),
+
 		/**
 		 * Publishes a PDF as a new Document. The same PDF may be published any number of times.
 		 * The Subject is checked here and not again: nothing can remove a Subject in the first
@@ -149,17 +152,7 @@ export function createDocumentPublishing({
 		async document(id: string): Promise<PublishedDocument | null> {
 			if (!IDENTITY.test(id)) return null;
 			const row = await db.document.findUnique({ where: { id } });
-			if (!row) return null;
-			return {
-				id: row.id,
-				title: row.title,
-				description: row.description,
-				subjectId: row.subjectId,
-				academicYear: row.academicYear,
-				documentType: row.documentType as DocumentType,
-				contributorId: row.contributorId,
-				publishedAt: row.publishedAt
-			};
+			return row ? toPublishedDocument(row) : null;
 		},
 
 		/** A Published Document's PDF to stream, or `null` when it isn't Published. */
