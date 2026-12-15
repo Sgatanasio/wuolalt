@@ -7,8 +7,9 @@ import { CreateBucketCommand, S3Client } from '@aws-sdk/client-s3';
 import { MinioContainer } from '@testcontainers/minio';
 import { PostgreSqlContainer } from '@testcontainers/postgresql';
 import { execFileSync, spawn, type ChildProcess } from 'node:child_process';
-import { rmSync } from 'node:fs';
+import { rmSync, writeFileSync } from 'node:fs';
 import { MINIO_IMAGE, POSTGRES_IMAGE } from '../src/lib/server/testing/images.ts';
+import { DATABASE_URL_FILE } from './administrator.ts';
 import { OUTBOX_DIR } from './outbox.ts';
 
 const PORT = process.env.E2E_PORT ?? '4173';
@@ -48,6 +49,8 @@ delete env.BREVO_API_KEY;
 delete env.TURNSTILE_SITE_KEY;
 delete env.TURNSTILE_SECRET_KEY;
 rmSync(OUTBOX_DIR, { recursive: true, force: true });
+// For e2e/administrator.ts, which appoints Administrators with the operator's script.
+writeFileSync(DATABASE_URL_FILE, env.DATABASE_URL!);
 
 execFileSync('pnpm', ['exec', 'prisma', 'migrate', 'deploy'], { env, stdio: 'pipe' });
 execFileSync('node', ['build/load-catalogue.js', 'e2e/catalogue.json'], { env, stdio: 'inherit' });
@@ -59,6 +62,7 @@ const children: ChildProcess[] = [
 
 async function stop() {
 	for (const child of children) child.kill();
+	rmSync(DATABASE_URL_FILE, { force: true });
 	await Promise.all([container.stop(), minio.stop()]);
 	process.exit(0);
 }

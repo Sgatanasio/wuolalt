@@ -27,4 +27,5 @@ test-results
 /src/lib/server/db/generated
 playwright-report
 /.e2e-outbox
+/.e2e-database-url
 /.dev-outbox
