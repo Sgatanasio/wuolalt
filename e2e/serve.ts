@@ -37,6 +37,9 @@ const env: NodeJS.ProcessEnv = {
 	ORIGIN: `http://localhost:${PORT}`,
 	MAIL_OUTBOX_DIR: OUTBOX_DIR,
 	BODY_SIZE_LIMIT: '60M',
+	// The visitor's IP address is read from this header, which playwright.config.ts sends and
+	// e2e/member.ts changes for each new Member.
+	ADDRESS_HEADER: 'x-e2e-address',
 	...s3
 };
 delete env.BREVO_API_KEY;
