@@ -57,7 +57,7 @@ it('does the thing', async () => {
 
 ## Writing a Playwright test
 
-Name it `e2e/*.e2e.ts`. The worker runs its first pass as the server starts, so wait for what it copies into Discovery with `expect(...).toPass()` rather than assuming it is there. Data a test needs at start goes in `e2e/serve.ts`, which can also swap in fakes of the ports.
+Name it `e2e/*.e2e.ts`. The worker runs its first pass as the server starts, so wait for what it copies into Discovery with `expect(...).toPass()` rather than assuming it is there. Data every test needs at start goes in `e2e/serve.ts`.
 
 ## Surprises
 
