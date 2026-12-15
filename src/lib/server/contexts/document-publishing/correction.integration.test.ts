@@ -199,3 +199,22 @@ describe("correcting someone else's Document", () => {
 			});
 	});
 });
+
+describe("a Contributor's Documents", () => {
+	it('are theirs only, newest first, as they are now', async () => {
+		const { publishing, clock } = setUp();
+		const contributor = newMember();
+		const first = await publish(publishing, { contributorId: contributor, title: 'Primero' });
+		clock.advance(60_000);
+		const second = await publish(publishing, { contributorId: contributor, title: 'Segundo' });
+		await publish(publishing, { title: 'De otra persona' });
+		await publishing.correct(first, { contributorId: contributor }, { title: 'Primero, corregido' });
+
+		const documents = await publishing.documentsOf(contributor);
+
+		expect(documents.map((document) => [document.id, document.title])).toEqual([
+			[second, 'Segundo'],
+			[first, 'Primero, corregido']
+		]);
+	});
+});

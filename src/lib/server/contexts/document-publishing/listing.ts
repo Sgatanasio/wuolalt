@@ -23,6 +23,15 @@ export function createDocumentListing(db: Database) {
 		/** Every Document that is Published now, as it is now. */
 		async publishedDocuments(): Promise<PublishedDocument[]> {
 			return (await db.document.findMany()).map(toPublishedDocument);
+		},
+
+		/** The Documents this Contributor has Published, newest first. */
+		async documentsOf(contributorId: string): Promise<PublishedDocument[]> {
+			const rows = await db.document.findMany({
+				where: { contributorId },
+				orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }]
+			});
+			return rows.map(toPublishedDocument);
 		}
 	};
 }
