@@ -18,7 +18,7 @@ const worker = createWorker({
 	files,
 	clock: systemClock,
 	alerts: consoleAlerts,
-	mail: mailFromEnvironment()
+	mail: mailFromEnvironment(systemClock)
 });
 
 let timer: NodeJS.Timeout | undefined;

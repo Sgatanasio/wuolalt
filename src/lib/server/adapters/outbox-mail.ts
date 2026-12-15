@@ -3,14 +3,15 @@
 import { randomUUID } from 'node:crypto';
 import { mkdir, writeFile } from 'node:fs/promises';
 import path from 'node:path';
+import type { Clock } from '../ports/clock';
 import type { Mail } from '../ports/mail';
 
-export function createOutboxMail(dir: string): Mail {
+export function createOutboxMail(dir: string, clock: Clock): Mail {
 	return {
 		async send(message) {
 			await mkdir(dir, { recursive: true });
 			// Named by time first so the newest message sorts last.
-			const name = `${Date.now().toString().padStart(15, '0')}-${randomUUID()}.json`;
+			const name = `${clock.now().getTime().toString().padStart(15, '0')}-${randomUUID()}.json`;
 			await writeFile(path.join(dir, name), JSON.stringify(message));
 		},
 

@@ -39,7 +39,7 @@ export function discovery() {
 let mail: Mail | undefined;
 
 function mailer(): Mail {
-	mail ??= mailFromEnvironment();
+	mail ??= mailFromEnvironment(systemClock);
 	return mail;
 }
 
