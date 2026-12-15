@@ -53,6 +53,12 @@ async function openAccount(clock: FakeClock): Promise<{ id: string; email: strin
 	return { id: member!.id, email };
 }
 
+/** Closes the account. */
+async function closeAccount(memberId: string): Promise<void> {
+	// Until closing an account is built (#47), delete the row as closing does.
+	await database.db.member.delete({ where: { id: memberId } });
+}
+
 async function appointedAdministrator(clock: FakeClock): Promise<string> {
 	const { id, email } = await openAccount(clock);
 	expect(await createMemberDirectory(database.db).appointAdministrator(email)).toBe(true);
@@ -118,5 +124,106 @@ describe('an Administrator withdrawing a Document', () => {
 		expect(mail.sent[0].to).toBe(contributor.email);
 		expect(mail.sent[0].text).toContain('Apuntes de Cálculo, tema 1');
 		expect(mail.sent[0].text).toContain('Infringe derechos de autor.');
+	});
+});
+
+describe('someone who is not an Administrator', () => {
+	it('is refused, and the Document stays as it was', async () => {
+		const { clock, publishing, administration, worker, mail } = setUp();
+		const member = await openAccount(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+
+		expect(
+			await administration.withdraw({ administratorId: member.id, documentId: id, reason: 'No.' })
+		).toEqual({ ok: false, reason: 'not-administrator' });
+		expect(
+			await administration.correct({
+				administratorId: member.id,
+				documentId: id,
+				classification: { subjectId: 'gii-algebra' }
+			})
+		).toEqual({ ok: false, reason: 'not-administrator' });
+		expect(
+			await administration.withdraw({
+				administratorId: 'not-an-identity',
+				documentId: id,
+				reason: 'No.'
+			})
+		).toEqual({ ok: false, reason: 'not-administrator' });
+
+		expect(await publishing.document(id)).toMatchObject({
+			state: 'published',
+			subjectId: 'gii-calculo'
+		});
+		await worker.runPass();
+		expect(mail.sent).toEqual([]);
+	});
+});
+
+describe('a message to a Contributor', () => {
+	it('never holds up the action: while mail fails the withdrawal stands, and the message is sent once mail is back', async () => {
+		const { clock, mail, publishing, administration, worker } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+		mail.failing = true;
+
+		expect(
+			await administration.withdraw({ administratorId, documentId: id, reason: 'Datos personales.' })
+		).toEqual({ ok: true });
+		await worker.runPass();
+		expect(await publishing.document(id)).toMatchObject({ state: 'withdrawn' });
+
+		mail.failing = false;
+		clock.advance(HOUR);
+		await worker.runPass();
+		await worker.runPass();
+
+		expect(mail.sent.map((message) => message.to)).toEqual([contributor.email]);
+	});
+
+	it('is dropped if it could not be sent within 24 hours', async () => {
+		const { clock, mail, publishing, administration, worker } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+		mail.failing = true;
+		await administration.withdraw({ administratorId, documentId: id, reason: 'Duplicado.' });
+		await worker.runPass();
+
+		clock.advance(24 * HOUR);
+		mail.failing = false;
+		await worker.runPass();
+
+		expect(mail.sent).toEqual([]);
+	});
+
+	it('is still sent just before 24 hours', async () => {
+		const { clock, mail, publishing, administration, worker } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+		mail.failing = true;
+		await administration.withdraw({ administratorId, documentId: id, reason: 'Duplicado.' });
+
+		clock.advance(24 * HOUR - 60_000);
+		mail.failing = false;
+		await worker.runPass();
+
+		expect(mail.sent.map((message) => message.to)).toEqual([contributor.email]);
+	});
+
+	it('is not sent once the account has closed', async () => {
+		const { clock, mail, publishing, administration, worker } = setUp();
+		const administratorId = await appointedAdministrator(clock);
+		const contributor = await openAccount(clock);
+		const id = await publish(publishing, contributor.id);
+		await administration.withdraw({ administratorId, documentId: id, reason: 'Duplicado.' });
+
+		await closeAccount(contributor.id);
+		await worker.runPass();
+
+		expect(mail.sent).toEqual([]);
 	});
 });
