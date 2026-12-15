@@ -37,3 +37,15 @@ test('the privacy notice says the hashes kept for the sign-in rate limits last o
 	await expect(page.getByText(/guardamos durante una hora una huella \(hash\)/)).toBeVisible();
 	await expect(page.getByText(/dirección IP, para limitar cuántos códigos/)).toBeVisible();
 });
+
+test('the privacy notice says a closed account’s address is kept at most 24 hours, only to erase Brevo’s logs', async ({
+	page
+}) => {
+	await page.goto('/privacidad');
+
+	await expect(
+		page.getByText(
+			/tu correo se guarda aparte durante un máximo de 24 horas, solo para pedir a Brevo que borre sus registros de tu dirección/
+		)
+	).toBeVisible();
+});

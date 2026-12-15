@@ -86,11 +86,13 @@
 		se puede recuperar.
 	</p>
 	<p>
-		<strong>Si cierras tu cuenta</strong>, tu correo y tu nombre público se borran al momento y tu
+		<strong>Si cierras tu cuenta</strong>, tu cuenta y tu nombre público se borran al momento y tu
 		nombre público queda libre. Tus documentos siguen publicados sin autor, y ya no podrás
 		retirarlos: retira antes los que quieras. Todo lo que te relaciona con ellos se borra en un
 		plazo máximo de 24 horas, copias de seguridad incluidas. Los registros de Brevo siguen su propio
-		plazo de hasta 72 horas. Si Brevo no atiende la petición de borrado al momento, la repetimos
-		durante un máximo de 24 horas, y solo para eso guardamos tu correo ese tiempo.
+		plazo de hasta 72 horas. Al cerrar la cuenta, tu correo se guarda aparte durante un máximo de 24
+		horas, solo para pedir a Brevo que borre sus registros de tu dirección: lo borramos en cuanto
+		Brevo atiende la petición, y si no la atiende la repetimos hasta que se cumplen las 24 horas y
+		entonces lo borramos igualmente.
 	</p>
 </main>
