@@ -13,9 +13,16 @@ export interface MembershipDependencies {
 export const SESSION_DAYS = 30;
 const CODE_MINUTES = 10;
 const MINUTE = 60_000;
-const DAY = 24 * 60 * MINUTE;
+const HOUR = 60 * MINUTE;
+const DAY = 24 * HOUR;
+const CODES_PER_ADDRESS_AN_HOUR = 3;
+const CODES_PER_IP_AN_HOUR = 10;
+/** Wrong codes allowed before the address's code stops working, so a code can't be guessed. */
+const WRONG_CODES_ALLOWED = 5;
 
-export type RequestCodeResult = { ok: true } | { ok: false; reason: 'not-uco' };
+export type RequestCodeResult =
+	| { ok: true }
+	| { ok: false; reason: 'not-uco' | 'rate-limited' | 'mail-failed' };
 
 export interface Session {
 	/** The secret to keep in the cookie. Only its hash is stored. */
@@ -72,19 +79,47 @@ export function createMembership({ db, mail, clock }: MembershipDependencies) {
 			if (!isUcoAddress(email)) return { ok: false, reason: 'not-uco' };
 
 			const now = clock.now();
+			const anHourAgo = new Date(now.getTime() - HOUR);
+			const emailHash = hash(email);
+			const ipHash = hash(request.ip);
+			await db.codeRequest.deleteMany({ where: { requestedAt: { lte: anHourAgo } } });
+			await db.signInCode.deleteMany({ where: { expiresAt: { lte: now } } });
+			const [forAddress, forIp] = await Promise.all([
+				db.codeRequest.count({ where: { emailHash } }),
+				db.codeRequest.count({ where: { ipHash } })
+			]);
+			if (forAddress >= CODES_PER_ADDRESS_AN_HOUR || forIp >= CODES_PER_IP_AN_HOUR) {
+				return { ok: false, reason: 'rate-limited' };
+			}
+
+			// A new code replaces any earlier one for the address.
 			const code = randomInt(0, 1_000_000).toString().padStart(6, '0');
-			await db.signInCode.create({
-				data: {
-					email,
-					codeHash: codeHash(email, code),
-					expiresAt: new Date(now.getTime() + CODE_MINUTES * MINUTE)
-				}
-			});
-			await mail.send({
-				to: email,
-				subject: `Tu código para entrar en wuolalt: ${code}`,
-				text: `Tu código para entrar en wuolalt es ${code}.\n\nCaduca en ${CODE_MINUTES} minutos y solo sirve una vez. Si no lo has pedido tú, ignora este mensaje.`
-			});
+			const [, stored, requested] = await db.$transaction([
+				db.signInCode.deleteMany({ where: { email } }),
+				db.signInCode.create({
+					data: {
+						email,
+						codeHash: codeHash(email, code),
+						expiresAt: new Date(now.getTime() + CODE_MINUTES * MINUTE)
+					}
+				}),
+				db.codeRequest.create({ data: { emailHash, ipHash, requestedAt: now } })
+			]);
+
+			try {
+				await mail.send({
+					to: email,
+					subject: `Tu código para entrar en wuolalt: ${code}`,
+					text: `Tu código para entrar en wuolalt es ${code}.\n\nCaduca en ${CODE_MINUTES} minutos y solo sirve una vez. Si no lo has pedido tú, ignora este mensaje.`
+				});
+			} catch {
+				// A code that never arrived neither works nor counts towards the limits.
+				await db.$transaction([
+					db.signInCode.deleteMany({ where: { id: stored.id } }),
+					db.codeRequest.deleteMany({ where: { id: requested.id } })
+				]);
+				return { ok: false, reason: 'mail-failed' };
+			}
 			return { ok: true };
 		},
 
@@ -97,9 +132,16 @@ export function createMembership({ db, mail, clock }: MembershipDependencies) {
 			const email = normalise(attempt.email);
 			const now = clock.now();
 			const found = await db.signInCode.findFirst({
-				where: { email, codeHash: codeHash(email, attempt.code.trim()), expiresAt: { gt: now } }
+				where: { email, expiresAt: { gt: now }, attempts: { lt: WRONG_CODES_ALLOWED } }
 			});
 			if (!found) return { ok: false, reason: 'invalid-code' };
+			if (found.codeHash !== codeHash(email, attempt.code.trim())) {
+				await db.signInCode.updateMany({
+					where: { id: found.id },
+					data: { attempts: { increment: 1 } }
+				});
+				return { ok: false, reason: 'invalid-code' };
+			}
 
 			const existing = await db.member.findUnique({ where: { email } });
 			let memberId = existing?.id;
@@ -125,9 +167,15 @@ export function createMembership({ db, mail, clock }: MembershipDependencies) {
 			return await db.$transaction(async (tx): Promise<SignInResult> => {
 				const used = await tx.signInCode.deleteMany({ where: { id: found.id } });
 				if (used.count === 0) return { ok: false, reason: 'invalid-code' };
+				await tx.session.deleteMany({ where: { expiresAt: { lte: now } } });
 				await tx.session.create({ data: { tokenHash: hash(token), memberId, expiresAt } });
 				return { ok: true, session: { token, expiresAt } };
 			});
+		},
+
+		/** Ends the session. Ending one that doesn't exist is not an error. */
+		async signOut(token: string): Promise<void> {
+			await db.session.deleteMany({ where: { tokenHash: hash(token) } });
 		},
 
 		/** The Member signed in with this session token, or `null` if it is unknown or expired. */

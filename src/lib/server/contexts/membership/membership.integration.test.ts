@@ -26,8 +26,14 @@ function codeIn(text: string): string {
 	return match[1];
 }
 
-function setUp(start = '2026-03-01T10:00:00Z') {
-	const clock = new FakeClock(start);
+let setUps = 0;
+/**
+ * Each test starts two hours after the previous one unless it says when, so the hourly rate
+ * limits counted for the shared IP address of earlier tests don't apply.
+ */
+function setUp(start?: string) {
+	setUps += 1;
+	const clock = new FakeClock(start ?? new Date(Date.UTC(2026, 5, 1) + setUps * 2 * 60 * 60_000));
 	const mail = new FakeMail();
 	const membership = createMembership({ db: database.db, mail, clock });
 	return { clock, mail, membership };
@@ -41,6 +47,54 @@ describe('requesting a sign-in code', () => {
 
 		expect(result).toEqual({ ok: false, reason: 'not-uco' });
 		expect(mail.sent).toEqual([]);
+	});
+
+	it('sends at most 3 codes to an address an hour', async () => {
+		const { clock, mail, membership } = setUp('2026-03-02T10:00:00Z');
+		const email = newAddress();
+		for (const ip of ['198.51.100.1', '198.51.100.2', '198.51.100.3']) {
+			expect(await membership.requestCode({ email, ip })).toEqual({ ok: true });
+		}
+
+		expect(await membership.requestCode({ email, ip: '198.51.100.4' })).toEqual({
+			ok: false,
+			reason: 'rate-limited'
+		});
+		expect(mail.sent).toHaveLength(3);
+
+		clock.advance(60 * 60_000);
+		expect(await membership.requestCode({ email, ip: '198.51.100.5' })).toEqual({ ok: true });
+	});
+
+	it('sends at most 10 codes for one IP address an hour', async () => {
+		const { clock, membership } = setUp('2026-03-03T10:00:00Z');
+		const ip = '203.0.113.7';
+		for (let i = 0; i < 10; i++) {
+			expect(await membership.requestCode({ email: newAddress(), ip })).toEqual({ ok: true });
+		}
+
+		expect(await membership.requestCode({ email: newAddress(), ip })).toEqual({
+			ok: false,
+			reason: 'rate-limited'
+		});
+
+		clock.advance(60 * 60_000);
+		expect(await membership.requestCode({ email: newAddress(), ip })).toEqual({ ok: true });
+	});
+
+	it('says so when the email can not be sent', async () => {
+		const { mail, membership } = setUp();
+		const email = newAddress();
+		mail.failing = true;
+
+		expect(await membership.requestCode({ email, ip: '192.0.2.9' })).toEqual({
+			ok: false,
+			reason: 'mail-failed'
+		});
+
+		mail.failing = false;
+		expect(await membership.requestCode({ email, ip: '192.0.2.9' })).toEqual({ ok: true });
+		expect(mail.sent).toHaveLength(1);
 	});
 });
 
@@ -146,5 +200,64 @@ describe('signing in', () => {
 				reason: 'public-name-invalid'
 			});
 		}
+	});
+
+	it('refuses even the right code after 5 wrong ones', async () => {
+		const { mail, membership } = setUp();
+		const email = newAddress();
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+		const code = codeIn(mail.sent[0].text);
+		const wrong = code === '000000' ? '000001' : '000000';
+
+		for (let i = 0; i < 5; i++) {
+			expect(await membership.signIn({ email, code: wrong, publicName: newName() })).toEqual({
+				ok: false,
+				reason: 'invalid-code'
+			});
+		}
+
+		expect(await membership.signIn({ email, code, publicName: newName() })).toEqual({
+			ok: false,
+			reason: 'invalid-code'
+		});
+	});
+});
+
+describe('sessions', () => {
+	async function signedIn(start?: string) {
+		const context = setUp(start);
+		const email = newAddress();
+		await context.membership.requestCode({ email, ip: '192.0.2.1' });
+		const result = await context.membership.signIn({
+			email,
+			code: codeIn(context.mail.sent[0].text),
+			publicName: newName()
+		});
+		if (!result.ok) throw new Error('could not sign in');
+		return { ...context, session: result.session };
+	}
+
+	it('lasts 30 days', async () => {
+		const { clock, membership, session } = await signedIn('2026-04-01T10:00:00Z');
+		expect(session.expiresAt).toEqual(new Date('2026-05-01T10:00:00Z'));
+
+		clock.advance(30 * 24 * 60 * 60_000 - 1);
+		expect(await membership.memberForSession(session.token)).not.toBeNull();
+
+		clock.advance(1);
+		expect(await membership.memberForSession(session.token)).toBeNull();
+	});
+
+	it('ends when the Member signs out', async () => {
+		const { membership, session } = await signedIn();
+
+		await membership.signOut(session.token);
+
+		expect(await membership.memberForSession(session.token)).toBeNull();
+	});
+
+	it('resolves an unknown token to nobody', async () => {
+		const { membership } = setUp();
+		expect(await membership.memberForSession('not-a-session')).toBeNull();
 	});
 });
