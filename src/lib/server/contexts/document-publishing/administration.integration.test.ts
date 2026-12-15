@@ -170,7 +170,11 @@ describe('a message to a Contributor', () => {
 		mail.failing = true;
 
 		expect(
-			await administration.withdraw({ administratorId, documentId: id, reason: 'Datos personales.' })
+			await administration.withdraw({
+				administratorId,
+				documentId: id,
+				reason: 'Datos personales.'
+			})
 		).toEqual({ ok: true });
 		await worker.runPass();
 		expect(await publishing.document(id)).toMatchObject({ state: 'withdrawn' });

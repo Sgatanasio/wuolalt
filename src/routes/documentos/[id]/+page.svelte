@@ -60,4 +60,11 @@
 			</a>
 		</p>
 	{/if}
+	{#if data.isAdministrator}
+		<p>
+			<a href={resolve('/documentos/[id]/administrar', { id: data.document.id })}>
+				Administrar el documento
+			</a>
+		</p>
+	{/if}
 </main>

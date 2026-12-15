@@ -29,6 +29,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		subject: { id: subject.id, name: subject.name },
 		degree: degree && { id: degree.id, name: degree.name },
 		contributor,
-		isContributor: locals.member !== null && locals.member.id === document.contributorId
+		isContributor: locals.member !== null && locals.member.id === document.contributorId,
+		isAdministrator: locals.member?.isAdministrator ?? false
 	};
 };

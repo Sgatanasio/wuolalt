@@ -57,7 +57,11 @@ interface LockedClassification {
  * transaction writes the Contributor a message with the title and what changed.
  */
 export async function correctClassification(
-	{ db, clock, catalogue }: CorrectionDependencies & { catalogue: Pick<AcademicCatalogue, 'subject'> },
+	{
+		db,
+		clock,
+		catalogue
+	}: CorrectionDependencies & { catalogue: Pick<AcademicCatalogue, 'subject'> },
 	documentId: string,
 	classification: Classification
 ): Promise<{ ok: true } | { ok: false; reason: ClassificationRefusal }> {

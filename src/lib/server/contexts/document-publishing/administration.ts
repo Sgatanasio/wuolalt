@@ -17,7 +17,8 @@ export interface AdministrationDependencies {
 	members: Pick<MemberDirectory, 'isAdministrator'>;
 }
 
-export type AdministratorWithdrawalRefusal = 'not-administrator' | 'reason-required' | WithdrawalRefusal;
+export type AdministratorWithdrawalRefusal =
+	'not-administrator' | 'reason-required' | WithdrawalRefusal;
 
 export type ReclassificationRefusal =
 	'not-administrator' | 'not-found' | 'unknown-subject' | DetailsRefusal;

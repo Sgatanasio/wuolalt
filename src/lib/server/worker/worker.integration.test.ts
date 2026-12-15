@@ -46,7 +46,13 @@ describe('worker pass', () => {
 	it('finishes a pass without alerting when the database is up', async () => {
 		const alerts = new FakeAlerts();
 		const clock = new FakeClock('2026-03-01T10:00:00Z');
-		const worker = createWorker({ db: database.db, files: new FakeFileStore(), clock, alerts, mail: new FakeMail() });
+		const worker = createWorker({
+			db: database.db,
+			files: new FakeFileStore(),
+			clock,
+			alerts,
+			mail: new FakeMail()
+		});
 
 		const pass = await worker.runPass();
 
@@ -140,7 +146,13 @@ describe('worker pass', () => {
 	it('raises an alert with no content when an erasure can not be finished', async () => {
 		const alerts = new FakeAlerts();
 		const files = new FakeFileStore();
-		const worker = createWorker({ db: database.db, files, clock: new FakeClock(), alerts, mail: new FakeMail() });
+		const worker = createWorker({
+			db: database.db,
+			files,
+			clock: new FakeClock(),
+			alerts,
+			mail: new FakeMail()
+		});
 		const publishing = createDocumentPublishing({
 			db: database.db,
 			files,

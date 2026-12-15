@@ -8,11 +8,7 @@ import { createCorrection } from './correction';
 import { createDocumentListing, toDocumentState } from './listing';
 import { checkAllDetails, isDocumentId, type DetailsRefusal, type DocumentType } from './details';
 import { preparePdf, type PdfRefusal } from './pdf';
-import {
-	finishErasures,
-	withdrawDocument,
-	type WithdrawResult
-} from './withdrawal';
+import { finishErasures, withdrawDocument, type WithdrawResult } from './withdrawal';
 
 export interface DocumentPublishingDependencies {
 	db: Database;
@@ -120,7 +116,10 @@ export function createDocumentPublishing({
 		},
 
 		/** Withdraws a Document for good (ADR-0001). Only its Contributor may. */
-		async withdraw(request: { documentId: string; contributorId: string }): Promise<WithdrawResult> {
+		async withdraw(request: {
+			documentId: string;
+			contributorId: string;
+		}): Promise<WithdrawResult> {
 			if (!isDocumentId(request.documentId)) return { ok: false, reason: 'not-found' };
 			return await withdrawDocument({ db, files, clock }, request.documentId, {
 				contributorId: request.contributorId
