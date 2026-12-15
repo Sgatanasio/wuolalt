@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
-import { readFile } from 'node:fs/promises';
+import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { openAccount } from './member.ts';
 
@@ -95,4 +97,29 @@ test('a file that is not a PDF is refused with a clear message', async ({ page }
 
 	await expect(page.getByRole('alert')).toHaveText('El archivo no es un PDF válido.');
 	await expect(page.getByLabel('Título')).toHaveValue('No es un PDF');
+});
+
+test('a file larger than the server takes is refused with the same message as any file over 50 MB', async ({
+	page
+}) => {
+	// Larger than BODY_SIZE_LIMIT (60M), so the server refuses the request body itself. Playwright
+	// sends files this large only from disk.
+	const dir = await mkdtemp(path.join(tmpdir(), 'wuolalt-e2e-'));
+	const file = path.join(dir, 'enorme.pdf');
+	await writeFile(file, Buffer.alloc(61 * 1024 * 1024));
+	try {
+		await openAccount(page);
+		await page.goto('/publicar', { waitUntil: 'networkidle' });
+		await page.getByLabel('Archivo PDF').setInputFiles(file);
+		await page.getByLabel('Título').fill('Demasiado grande');
+		await page.getByLabel('Asignatura').selectOption({ label: 'Cálculo' });
+		await page.getByLabel('Curso académico').selectOption({ label: '2025–26' });
+		await page.getByLabel('Tipo de documento').selectOption({ label: 'Apuntes' });
+		await page.getByLabel(/tengo derecho a compartir/).check();
+		await page.getByRole('button', { name: 'Publicar' }).click();
+
+		await expect(page.getByRole('alert')).toHaveText('El archivo pesa más de 50 MB.');
+	} finally {
+		await rm(dir, { recursive: true, force: true });
+	}
 });

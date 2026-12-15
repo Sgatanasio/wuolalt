@@ -15,6 +15,14 @@ const REFUSALS: Record<PublishRefusal, string> = {
 		'El PDF está cifrado o protegido con contraseña. Guarda una copia sin protección y súbela.'
 };
 
+const EMPTY_VALUES = {
+	title: '',
+	description: '',
+	subjectId: '',
+	academicYear: '',
+	documentType: ''
+};
+
 export const load: PageServerLoad = async ({ locals }) => {
 	if (!locals.member) redirect(303, '/entrar');
 	return await documentFormOptions();
@@ -22,7 +30,9 @@ export const load: PageServerLoad = async ({ locals }) => {
 
 export const actions: Actions = {
 	default: async ({ request, locals }) => {
-		const form = await request.formData();
+		const form = await readForm(request);
+		// The server stops reading a body over BODY_SIZE_LIMIT (60M), before the file can be checked.
+		if (!form) return fail(413, { values: EMPTY_VALUES, error: REFUSALS['too-large'] });
 		const file = form.get('pdf');
 		const values = {
 			title: formField(form, 'title'),
@@ -46,3 +56,14 @@ export const actions: Actions = {
 		});
 	}
 };
+
+/** The submitted form, or `null` when the body is over the server's BODY_SIZE_LIMIT. */
+async function readForm(request: Request): Promise<FormData | null> {
+	try {
+		return await request.formData();
+	} catch (error) {
+		// SvelteKit fails the body with an error whose status is 413.
+		if (error instanceof Error && 'status' in error && error.status === 413) return null;
+		throw error;
+	}
+}
