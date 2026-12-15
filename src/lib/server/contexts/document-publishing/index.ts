@@ -4,6 +4,9 @@
 // PostgreSQL schema, "document_publishing".
 export {
 	createDocumentPublishing,
+	DESCRIPTION_MAX_LENGTH,
+	FIRST_ACADEMIC_YEAR,
+	TITLE_MAX_LENGTH,
 	DOCUMENT_TYPES,
 	type DocumentPublishing,
 	type DocumentPublishingDependencies,

@@ -259,3 +259,19 @@ describe('sessions', () => {
 		expect(await membership.memberForSession('not-a-session')).toBeNull();
 	});
 });
+
+describe('Public Names', () => {
+	it("gives a Member's Public Name by identity, and none for an account that doesn't exist", async () => {
+		const { mail, membership } = setUp();
+		const email = newAddress();
+		const publicName = newName();
+		await membership.requestCode({ email, ip: '192.0.2.1' });
+		const result = await membership.signIn({ email, code: codeIn(mail.sent[0].text), publicName });
+		if (!result.ok) throw new Error('could not sign in');
+		const member = await membership.memberForSession(result.session.token);
+
+		expect(await membership.publicNameOf(member!.id)).toBe(publicName);
+		expect(await membership.publicNameOf('00000000-0000-4000-8000-00000000dead')).toBeNull();
+		expect(await membership.publicNameOf('not-an-identity')).toBeNull();
+	});
+});

@@ -157,4 +157,30 @@ describe('publishing a Document', () => {
 		expect(await publishing.openPdf(missing)).toBeNull();
 		expect(await publishing.openPdf('not-an-identity')).toBeNull();
 	});
+
+	it.each([
+		['a blank title', { title: '   ' }, 'title-required'],
+		['a title over 200 characters', { title: 'a'.repeat(201) }, 'title-too-long'],
+		['a description over 5000 characters', { description: 'a'.repeat(5001) }, 'description-too-long'],
+		['an unknown Document Type', { documentType: 'novel' }, 'unknown-document-type'],
+		['an Academic Year that has not started', { academicYear: 2027 }, 'invalid-academic-year'],
+		['an Academic Year before 2000', { academicYear: 1999 }, 'invalid-academic-year']
+	] as const)('is refused with %s', async (_, overrides, reason) => {
+		const { publishing, files } = setUp();
+		expect(await publishing.publish(await request(overrides))).toEqual({ ok: false, reason });
+		expect(files.files.size).toBe(0);
+	});
+
+	it('trims the title and description, and keeps a blank description as none', async () => {
+		const { publishing } = setUp();
+		const published = await publishing.publish(
+			await request({ title: '  Formulario  ', description: '  ', documentType: 'formula-sheet' })
+		);
+		if (!published.ok) throw new Error(published.reason);
+		expect(await publishing.document(published.documentId)).toMatchObject({
+			title: 'Formulario',
+			description: null,
+			documentType: 'formula-sheet'
+		});
+	});
 });

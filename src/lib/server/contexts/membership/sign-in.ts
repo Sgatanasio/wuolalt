@@ -177,6 +177,17 @@ export function createMembership({ db, mail, clock }: MembershipDependencies) {
 			await db.session.deleteMany({ where: { tokenHash: hash(token) } });
 		},
 
+		/** The Public Name of the Member with this identity, or `null` if there is no such account. */
+		async publicNameOf(memberId: string): Promise<string | null> {
+			if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(memberId))
+				return null;
+			const member = await db.member.findUnique({
+				where: { id: memberId },
+				select: { publicName: true }
+			});
+			return member?.publicName ?? null;
+		},
+
 		/** The Member signed in with this session token, or `null` if it is unknown or expired. */
 		async memberForSession(token: string): Promise<Member | null> {
 			const session = await db.session.findUnique({
