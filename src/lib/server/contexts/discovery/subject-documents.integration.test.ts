@@ -151,9 +151,7 @@ describe("a Subject's Documents", () => {
 		expect(once?.documents).toHaveLength(2);
 	});
 
-	// No entry point withdraws a Document or closes an account yet (tickets #45 and #46), so these
-	// change the owners' tables directly: the pass must follow whatever the owners hold now.
-	it('erases a Document that is no longer Published at the next pass', async () => {
+	it('erases a Withdrawn Document at the next pass', async () => {
 		const { publishing, discovery } = build();
 		const ana = await openAccount(`Ana ${Date.now()}`);
 		const kept = await publish(publishing, ana, {
@@ -168,13 +166,17 @@ describe("a Subject's Documents", () => {
 		});
 		await discovery.runPass();
 
-		await database.db.document.delete({ where: { id: gone } });
+		expect(await publishing.withdraw({ documentId: gone, contributorId: ana })).toEqual({
+			ok: true
+		});
 		await discovery.runPass();
 
 		expect((await discovery.subject('redes'))?.documents.map((d) => d.id)).toEqual([kept]);
 		expect(await database.db.discoveryDocument.findUnique({ where: { id: gone } })).toBeNull();
 	});
 
+	// No entry point closes an account yet (ticket #47), so this changes the owner's table
+	// directly: the pass must follow whatever the owners hold now.
 	it("erases a closed account's Public Name at the next pass and shows no Contributor", async () => {
 		const { publishing, discovery } = build();
 		const name = `Berta ${Date.now()}`;

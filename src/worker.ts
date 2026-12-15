@@ -3,6 +3,7 @@ import { createDatabase } from './lib/server/db';
 import { systemClock } from './lib/server/ports/clock';
 import { consoleAlerts } from './lib/server/ports/alerts';
 import { createWorker } from './lib/server/worker';
+import { createS3FileStore, s3SettingsFromEnvironment } from './lib/server/adapters/s3-file-store';
 
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is not set');
@@ -10,7 +11,8 @@ if (!url) throw new Error('DATABASE_URL is not set');
 // WORKER_PASS_INTERVAL_MS shortens the wait for the Playwright tests.
 const PASS_INTERVAL_MS = Number(process.env.WORKER_PASS_INTERVAL_MS) || 60_000;
 const db = createDatabase(url);
-const worker = createWorker({ db, clock: systemClock, alerts: consoleAlerts });
+const files = createS3FileStore(s3SettingsFromEnvironment());
+const worker = createWorker({ db, files, clock: systemClock, alerts: consoleAlerts });
 
 let timer: NodeJS.Timeout | undefined;
 let stopping = false;
