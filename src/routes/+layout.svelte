@@ -10,3 +10,7 @@
 </svelte:head>
 
 {@render children()}
+
+<footer>
+	<a href="/privacidad">Privacidad</a>
+</footer>

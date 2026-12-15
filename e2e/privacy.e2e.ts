@@ -1,0 +1,30 @@
+import { expect, test } from '@playwright/test';
+
+test('a reader reaches the privacy notice from the footer of any page', async ({ page }) => {
+	await page.goto('/');
+
+	await page.getByRole('contentinfo').getByRole('link', { name: 'Privacidad' }).click();
+
+	await expect(page).toHaveURL('/privacidad');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Aviso de privacidad');
+	await expect(
+		page.getByRole('contentinfo').getByRole('link', { name: 'Privacidad' })
+	).toBeVisible();
+});
+
+test('the privacy notice names each service and what it keeps', async ({ page }) => {
+	await page.goto('/privacidad');
+
+	for (const service of ['Cloudflare', 'Brevo', 'Scaleway']) {
+		await expect(page.getByRole('heading', { level: 3, name: service })).toBeVisible();
+	}
+});
+
+test('the privacy notice states the 24-hour erasure promise and Brevo’s own erasure time', async ({
+	page
+}) => {
+	await page.goto('/privacidad');
+
+	await expect(page.getByText(/en un plazo máximo de 24 horas/).first()).toBeVisible();
+	await expect(page.getByText(/hasta 72 horas/)).toBeVisible();
+});
