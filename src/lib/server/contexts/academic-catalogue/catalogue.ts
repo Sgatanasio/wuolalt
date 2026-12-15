@@ -113,8 +113,9 @@ export function createAcademicCatalogue(db: Database) {
 					}
 					return { ok: true, added, corrected };
 				},
+				// A whole faculty is a few hundred rows, more than the default 5 seconds may allow.
 				{ timeout: 60_000 }
-			); // A whole faculty is a few hundred rows.
+			);
 		},
 
 		async subjectExists(id: string): Promise<boolean> {
