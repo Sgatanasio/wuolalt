@@ -111,4 +111,134 @@ describe("a Subject's Documents", () => {
 			}
 		]);
 	});
+
+	it('orders them by Academic Year, newest first, then by most recently Published', async () => {
+		const clock = new FakeClock('2026-06-01T10:00:00Z');
+		const { publishing, discovery } = build(clock);
+		const ana = await openAccount(`Ana ${Date.now()}`);
+		const titled = async (title: string, academicYear: number) => {
+			clock.advance(60_000);
+			return await publish(publishing, ana, { title, subjectId: 'algebra', academicYear });
+		};
+		await titled('2024, primero', 2024);
+		await titled('2025, primero', 2025);
+		await titled('2023', 2023);
+		await titled('2025, segundo', 2025);
+		await titled('2024, segundo', 2024);
+
+		await discovery.runPass();
+
+		expect((await discovery.subject('algebra'))?.documents.map((d) => d.title)).toEqual([
+			'2025, segundo',
+			'2025, primero',
+			'2024, segundo',
+			'2024, primero',
+			'2023'
+		]);
+	});
+
+	it('is idempotent: a second pass over the same state changes nothing', async () => {
+		const { publishing, discovery } = build();
+		const ana = await openAccount(`Ana ${Date.now()}`);
+		await publish(publishing, ana, { title: 'Tema 1', subjectId: 'datos', academicYear: 2024 });
+		await publish(publishing, ana, { title: 'Tema 2', subjectId: 'datos', academicYear: 2025 });
+
+		await discovery.runPass();
+		const once = await discovery.subject('datos');
+		await discovery.runPass();
+
+		expect(await discovery.subject('datos')).toEqual(once);
+		expect(once?.documents).toHaveLength(2);
+	});
+
+	// No entry point withdraws a Document or closes an account yet (tickets #45 and #46), so these
+	// change the owners' tables directly: the pass must follow whatever the owners hold now.
+	it('erases a Document that is no longer Published at the next pass', async () => {
+		const { publishing, discovery } = build();
+		const ana = await openAccount(`Ana ${Date.now()}`);
+		const kept = await publish(publishing, ana, {
+			title: 'Se queda',
+			subjectId: 'redes',
+			academicYear: 2025
+		});
+		const gone = await publish(publishing, ana, {
+			title: 'Se retira',
+			subjectId: 'redes',
+			academicYear: 2025
+		});
+		await discovery.runPass();
+
+		await database.db.document.delete({ where: { id: gone } });
+		await discovery.runPass();
+
+		expect((await discovery.subject('redes'))?.documents.map((d) => d.id)).toEqual([kept]);
+		expect(await database.db.discoveryDocument.findUnique({ where: { id: gone } })).toBeNull();
+	});
+
+	it("erases a closed account's Public Name at the next pass and shows no Contributor", async () => {
+		const { publishing, discovery } = build();
+		const name = `Berta ${Date.now()}`;
+		const berta = await openAccount(name);
+		const id = await publish(publishing, berta, {
+			title: 'Formulario',
+			subjectId: 'calculo',
+			academicYear: 2024,
+			documentType: 'formula-sheet'
+		});
+		await discovery.runPass();
+		const listed = async () =>
+			(await discovery.subject('calculo'))?.documents.find((d) => d.id === id);
+		expect((await listed())?.contributor).toBe(name);
+
+		await database.db.member.delete({ where: { id: berta } });
+		await discovery.runPass();
+
+		expect(await listed()).toEqual({
+			id,
+			title: 'Formulario',
+			documentType: 'formula-sheet',
+			academicYear: 2024,
+			contributor: null
+		});
+		expect(await database.db.discoveryDocument.count({ where: { contributor: name } })).toBe(0);
+	});
+
+	it('shows no Contributor once Document Publishing has cleared it', async () => {
+		const { publishing, discovery } = build();
+		const carlos = await openAccount(`Carlos ${Date.now()}`);
+		const id = await publish(publishing, carlos, {
+			title: 'Ejercicios',
+			subjectId: 'datos',
+			academicYear: 2023
+		});
+		await database.db.document.update({ where: { id }, data: { contributorId: null } });
+
+		await discovery.runPass();
+
+		const listed = (await discovery.subject('datos'))?.documents.find((d) => d.id === id);
+		expect(listed?.contributor).toBeNull();
+	});
+
+	it('takes a change to the details at the next pass', async () => {
+		const { publishing, discovery } = build();
+		const ana = await openAccount(`Ana ${Date.now()}`);
+		const id = await publish(publishing, ana, {
+			title: 'Borrador',
+			subjectId: 'redes',
+			academicYear: 2022
+		});
+		await discovery.runPass();
+
+		await database.db.document.update({
+			where: { id },
+			data: { title: 'Apuntes de Redes', subjectId: 'datos', documentType: 'exercises' }
+		});
+		await discovery.runPass();
+
+		expect((await discovery.subject('redes'))?.documents.map((d) => d.id)).not.toContain(id);
+		expect((await discovery.subject('datos'))?.documents.find((d) => d.id === id)).toMatchObject({
+			title: 'Apuntes de Redes',
+			documentType: 'exercises'
+		});
+	});
 });
