@@ -5,7 +5,7 @@ test('a student opens an account with the emailed code, then signs out', async (
 	const email = `e2e-${Date.now()}@uco.es`;
 	const publicName = `Estudiante ${Date.now()}`;
 
-	await page.goto('/');
+	await page.goto('/', { waitUntil: 'networkidle' });
 	await page.getByRole('link', { name: 'Entrar' }).click();
 	await page.getByLabel('Correo @uco.es').fill(email);
 	await page.getByRole('button', { name: 'Enviarme un código' }).click();
@@ -31,7 +31,8 @@ test('a student opens an account with the emailed code, then signs out', async (
 });
 
 test('an address outside @uco.es is refused with a clear message', async ({ page }) => {
-	await page.goto('/entrar');
+	// Wait for hydration, which empties fields filled before it.
+	await page.goto('/entrar', { waitUntil: 'networkidle' });
 	await page.getByLabel('Correo @uco.es').fill('ana@gmail.com');
 	await page.getByRole('button', { name: 'Enviarme un código' }).click();
 

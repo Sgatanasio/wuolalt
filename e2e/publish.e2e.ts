@@ -70,7 +70,7 @@ test('publishing needs a Member', async ({ page }) => {
 
 test('a file that is not a PDF is refused with a clear message', async ({ page }) => {
 	await openAccount(page);
-	await page.goto('/publicar');
+	await page.goto('/publicar', { waitUntil: 'networkidle' });
 	await page.getByLabel('Archivo PDF').setInputFiles({
 		name: 'apuntes.pdf',
 		mimeType: 'application/pdf',

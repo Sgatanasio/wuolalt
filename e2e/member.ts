@@ -18,7 +18,8 @@ export async function openAccount(page: Page): Promise<{ email: string; publicNa
 	await page.setExtraHTTPHeaders({
 		'x-e2e-address': `10.${(process.pid >> 8) & 255}.${process.pid & 255}.${members % 256}`
 	});
-	await page.goto('/entrar');
+	// Wait for hydration, which empties fields filled before it.
+	await page.goto('/entrar', { waitUntil: 'networkidle' });
 	await page.getByLabel('Correo @uco.es').fill(email);
 	await page.getByRole('button', { name: 'Enviarme un código' }).click();
 	await page.getByLabel('Código').fill(await signInCodeSentTo(email));
