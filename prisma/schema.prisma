@@ -10,3 +10,58 @@ datasource db {
   provider = "postgresql"
   schemas  = ["document_publishing", "academic_catalogue", "membership", "discovery"]
 }
+
+// Membership
+
+/// A person with an account. Closing the account deletes the row, its sessions and its codes.
+model Member {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  publicName      String    @map("public_name")
+  /// The Public Name in lower case: a Public Name is unique among open accounts, case ignored.
+  publicNameKey   String    @unique @map("public_name_key")
+  isAdministrator Boolean   @default(false) @map("is_administrator")
+  createdAt       DateTime  @map("created_at") @db.Timestamptz(3)
+  sessions        Session[]
+
+  @@map("member")
+  @@schema("membership")
+}
+
+/// A one-time sign-in code, stored only as a hash and erased once used.
+model SignInCode {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  attempts  Int      @default(0)
+
+  @@index([email])
+  @@map("sign_in_code")
+  @@schema("membership")
+}
+
+/// That a code was asked for, kept for an hour to enforce the rate limits. Holds only hashes.
+model CodeRequest {
+  id          String   @id @default(uuid()) @db.Uuid
+  emailHash   String   @map("email_hash")
+  ipHash      String   @map("ip_hash")
+  requestedAt DateTime @map("requested_at") @db.Timestamptz(3)
+
+  @@index([emailHash, requestedAt])
+  @@index([ipHash, requestedAt])
+  @@map("code_request")
+  @@schema("membership")
+}
+
+/// A signed-in device. Only the hash of the token in the cookie is stored.
+model Session {
+  tokenHash String   @id @map("token_hash")
+  memberId  String   @map("member_id") @db.Uuid
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([memberId])
+  @@map("session")
+  @@schema("membership")
+}
