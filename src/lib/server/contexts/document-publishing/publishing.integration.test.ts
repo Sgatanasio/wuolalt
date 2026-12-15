@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createAcademicCatalogue } from '../academic-catalogue';
 import { startTestDatabase, type TestDatabase } from '../../testing/database';
 import { FakeClock, FakeFileStore } from '../../testing/fakes';
-import { makePdf } from '../../testing/pdfs';
+import { encryptedPdf, makePdf } from '../../testing/pdfs';
 import { createDocumentPublishing, type PublishRequest } from './index';
 
 let database: TestDatabase;
@@ -90,6 +90,33 @@ describe('publishing a Document', () => {
 	] as const)('is refused %s, and nothing is stored', async (_, overrides, reason) => {
 		const { publishing, files } = setUp();
 		expect(await publishing.publish(await request(overrides))).toEqual({ ok: false, reason });
+		expect(files.files.size).toBe(0);
+	});
+
+	it.each([
+		['that is not a PDF', () => new TextEncoder().encode('Apuntes en texto plano'), 'not-a-pdf'],
+		[
+			'that only starts like a PDF',
+			() => new TextEncoder().encode('%PDF-1.7\nnada más'),
+			'not-a-pdf'
+		],
+		['that is encrypted', encryptedPdf, 'encrypted'],
+		[
+			'over 50 MB',
+			async () => {
+				const pdf = await makePdf();
+				const large = new Uint8Array(50 * 1024 * 1024 + 1);
+				large.set(pdf);
+				return large;
+			},
+			'too-large'
+		]
+	] as const)('refuses a file %s, and nothing is stored', async (_, file, reason) => {
+		const { publishing, files } = setUp();
+		expect(await publishing.publish(await request({ pdf: await file() }))).toEqual({
+			ok: false,
+			reason
+		});
 		expect(files.files.size).toBe(0);
 	});
 });

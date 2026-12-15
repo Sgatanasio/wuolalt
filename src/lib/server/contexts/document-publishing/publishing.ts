@@ -4,6 +4,7 @@ import type { Database } from '../../db';
 import type { Clock } from '../../ports/clock';
 import type { FileStore } from '../../ports/file-store';
 import type { AcademicCatalogue } from '../academic-catalogue';
+import { preparePdf, type PdfRefusal } from './pdf';
 
 export interface DocumentPublishingDependencies {
 	db: Database;
@@ -29,7 +30,7 @@ export interface PublishRequest {
 	documentType: string;
 }
 
-export type PublishRefusal = 'no-member' | 'no-sharing-declaration' | 'unknown-subject';
+export type PublishRefusal = 'no-member' | 'no-sharing-declaration' | 'unknown-subject' | PdfRefusal;
 
 export type PublishResult = { ok: true; documentId: string } | { ok: false; reason: PublishRefusal };
 
@@ -63,10 +64,12 @@ export function createDocumentPublishing({
 			if (!request.sharingDeclared) return { ok: false, reason: 'no-sharing-declaration' };
 			if (!(await catalogue.subjectExists(request.subjectId)))
 				return { ok: false, reason: 'unknown-subject' };
+			const prepared = await preparePdf(request.pdf);
+			if (!prepared.ok) return prepared;
 
 			const id = randomUUID();
 			const fileKey = `documents/${id}.pdf`;
-			await files.put(fileKey, request.pdf);
+			await files.put(fileKey, prepared.pdf);
 			await db.document.create({
 				data: {
 					id,
