@@ -7,7 +7,8 @@ import { createWorker } from './lib/server/worker';
 const url = process.env.DATABASE_URL;
 if (!url) throw new Error('DATABASE_URL is not set');
 
-const PASS_INTERVAL_MS = 60_000;
+// WORKER_PASS_INTERVAL_MS shortens the wait for the Playwright tests.
+const PASS_INTERVAL_MS = Number(process.env.WORKER_PASS_INTERVAL_MS) || 60_000;
 const db = createDatabase(url);
 const worker = createWorker({ db, clock: systemClock, alerts: consoleAlerts });
 

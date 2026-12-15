@@ -37,6 +37,8 @@ const env: NodeJS.ProcessEnv = {
 	ORIGIN: `http://localhost:${PORT}`,
 	MAIL_OUTBOX_DIR: OUTBOX_DIR,
 	BODY_SIZE_LIMIT: '60M',
+	// A pass every second, so the tests don't wait a minute for Discovery to catch up.
+	WORKER_PASS_INTERVAL_MS: '1000',
 	// The visitor's IP address is read from this header, which playwright.config.ts sends and
 	// e2e/member.ts changes for each new Member.
 	ADDRESS_HEADER: 'x-e2e-address',

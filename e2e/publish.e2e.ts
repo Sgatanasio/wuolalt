@@ -41,6 +41,16 @@ test('a Member publishes a PDF, and a reader previews and downloads it', async (
 		'/asignaturas/gii-calculo'
 	);
 
+	// After the worker's next pass, the Subject's list shows it.
+	const documentUrl = page.url();
+	await expect(async () => {
+		await page.goto('/asignaturas/gii-calculo');
+		const item = page.getByRole('listitem').filter({ hasText: title });
+		await expect(item).toContainText(`Apuntes · 2025–26 · ${publicName}`, { timeout: 1000 });
+	}).toPass({ timeout: 15_000 });
+	await page.getByRole('link', { name: title }).click();
+	await expect(page).toHaveURL(documentUrl);
+
 	// Preview opens the PDF inline, streamed by the site itself: no redirect to the bucket.
 	const previewHref = await page.getByRole('link', { name: 'Ver el PDF' }).getAttribute('href');
 	const preview = await page.request.get(previewHref!, { maxRedirects: 0 });

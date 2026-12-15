@@ -27,5 +27,16 @@
 	<h2>Documentos</h2>
 	{#if data.documents.length === 0}
 		<p>Todavía nadie ha compartido documentos de esta asignatura.</p>
+	{:else}
+		<ul>
+			{#each data.documents as document (document.id)}
+				<li>
+					<a href={resolve('/documentos/[id]', { id: document.id })}>{document.title}</a>
+					<br />
+					{document.documentType} · {document.academicYear} ·
+					{document.contributor ?? 'Sin contribuidor: quien lo compartió ya no tiene cuenta'}
+				</li>
+			{/each}
+		</ul>
 	{/if}
 </main>
