@@ -1,0 +1,95 @@
+// Publishing a Document and handing out its PDF.
+import { randomUUID } from 'node:crypto';
+import type { Database } from '../../db';
+import type { Clock } from '../../ports/clock';
+import type { FileStore } from '../../ports/file-store';
+import type { AcademicCatalogue } from '../academic-catalogue';
+
+export interface DocumentPublishingDependencies {
+	db: Database;
+	files: FileStore;
+	clock: Clock;
+	catalogue: Pick<AcademicCatalogue, 'subjectExists'>;
+}
+
+export const DOCUMENT_TYPES = ['notes', 'solved-exam', 'exercises', 'formula-sheet'] as const;
+export type DocumentType = (typeof DOCUMENT_TYPES)[number];
+
+export interface PublishRequest {
+	/** The signed-in Member, or `null` when nobody is signed in. */
+	contributorId: string | null;
+	/** That the Member declared they are allowed to share the content. It is not stored. */
+	sharingDeclared: boolean;
+	pdf: Uint8Array;
+	title: string;
+	description: string;
+	subjectId: string;
+	/** The year the Academic Year starts in: 2025 is 2025–26. */
+	academicYear: number;
+	documentType: string;
+}
+
+export type PublishRefusal = never;
+
+export type PublishResult = { ok: true; documentId: string } | { ok: false; reason: PublishRefusal };
+
+/** A Published Document's details. */
+export interface PublishedDocument {
+	id: string;
+	title: string;
+	description: string | null;
+	subjectId: string;
+	academicYear: number;
+	documentType: DocumentType;
+	/** `null` once the Contributor has closed their account. */
+	contributorId: string | null;
+	publishedAt: Date;
+}
+
+export function createDocumentPublishing({ db, files, clock }: DocumentPublishingDependencies) {
+	return {
+		async publish(request: PublishRequest): Promise<PublishResult> {
+			const id = randomUUID();
+			const fileKey = `documents/${id}.pdf`;
+			await files.put(fileKey, request.pdf);
+			await db.document.create({
+				data: {
+					id,
+					fileKey,
+					title: request.title,
+					description: request.description,
+					subjectId: request.subjectId,
+					academicYear: request.academicYear,
+					documentType: request.documentType,
+					contributorId: request.contributorId,
+					publishedAt: clock.now()
+				}
+			});
+			return { ok: true, documentId: id };
+		},
+
+		/** A Published Document's details, or `null` when there is no such Document. */
+		async document(id: string): Promise<PublishedDocument | null> {
+			const row = await db.document.findUnique({ where: { id } });
+			if (!row) return null;
+			return {
+				id: row.id,
+				title: row.title,
+				description: row.description,
+				subjectId: row.subjectId,
+				academicYear: row.academicYear,
+				documentType: row.documentType as DocumentType,
+				contributorId: row.contributorId,
+				publishedAt: row.publishedAt
+			};
+		},
+
+		/** A Published Document's PDF to stream, or `null` when it isn't Published. */
+		async openPdf(id: string): Promise<ReadableStream<Uint8Array> | null> {
+			const row = await db.document.findUnique({ where: { id }, select: { fileKey: true } });
+			return row ? await files.stream(row.fileKey) : null;
+		}
+	};
+}
+
+export type DocumentPublishing = ReturnType<typeof createDocumentPublishing>;

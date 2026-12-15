@@ -136,3 +136,28 @@ model DiscoverySubject {
   @@map("subject")
   @@schema("discovery")
 }
+
+// Document Publishing
+
+/// A Published Document. Its PDF is in the file store under `fileKey` and never changes
+/// (ADR-0003). The Subject and the Contributor are other contexts' identities, so there are no
+/// foreign keys to them: nothing can remove a Subject in the first version (ADR-0005), and the
+/// Contributor is cleared by a re-read pass when their account closes (ADR-0008).
+model Document {
+  id            String   @id @db.Uuid
+  fileKey       String   @map("file_key")
+  title         String
+  description   String?
+  subjectId     String   @map("subject_id")
+  /// The year the Academic Year starts in: 2025 is 2025–26.
+  academicYear  Int      @map("academic_year")
+  /// notes, solved-exam, exercises or formula-sheet.
+  documentType  String   @map("document_type")
+  contributorId String?  @map("contributor_id") @db.Uuid
+  publishedAt   DateTime @map("published_at") @db.Timestamptz(3)
+
+  @@index([subjectId])
+  @@index([contributorId])
+  @@map("document")
+  @@schema("document_publishing")
+}
