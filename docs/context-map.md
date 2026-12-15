@@ -38,7 +38,7 @@ The supplier's model shapes the dependent's. Nothing depends on Discovery.
 
 **Membership owns facts, not permissions.** The other contexts ask it at the moment someone acts, then apply their own rule. "A Blocked Member can't publish but can still withdraw" belongs to Document Publishing.
 
-**A Subject in use can't be removed.** The rule belongs to the Academic Catalogue, which asks "is this Subject in use?" in its own words. Document Publishing answers. The Academic Catalogue never learns what a Document is, so the dependency still runs one way. Removing a Degree removes its Subjects with it, and removing a University removes its Degrees, all or nothing: if any Subject is in use, nothing is removed.
+**A Subject in use can't be removed.** The rule belongs to the Academic Catalogue, which asks "is this Subject in use?" in its own words. Document Publishing answers. The Academic Catalogue never learns what a Document is, so the dependency still runs one way.
 
 A Published Document's Subject must exist at every moment, so a removal can never slip in between checking a Subject and using it (ADR-0005). Every other rule that relies on another context is checked once, when someone acts, and the result stands.
 
@@ -80,7 +80,7 @@ Opening an account, blocking, unblocking, appointing an Administrator and downlo
 | A Document is Withdrawn | Its details are erased, and its link shows only that it was withdrawn | It leaves Discovery | Its PDF, preview, Download Count and marks are erased |
 | An account closes | The person can no longer act, their Public Name is free, and each Document's own page stops showing it | The name leaves Discovery | The marks they gave, and their link to their Documents, are erased |
 
-- **Every erasure is finished within 24 hours** in everything wuolalt holds, including Discovery's copies, which are erased and not just hidden. One that isn't is a fault that whoever runs wuolalt is told about. The email service keeps its own copies under its own settings, which are set to keep the least it allows. When an account closes, it is asked within 24 hours to erase what it holds for that address (ADR-0010).
+- **Every erasure is finished within 24 hours**, including Discovery's copies, which are erased and not just hidden. One that isn't is a fault that whoever runs wuolalt is told about.
 - **Withdrawing and closing never wait** for another context to react. Until Discovery catches up, a freed Public Name may briefly appear on its former holder's Documents in search results.
 - **Withdrawn and closed always win.** Events may arrive late, twice or out of order, and never bring back a Document, a name or a mark. A mark given at the moment of withdrawal or closing is removed too. A Document Published as its Contributor's account closes stays Published with no Contributor.
 
@@ -95,4 +95,4 @@ Each is described by what the asking context needs, in that context's words.
 | Preview Rendering | Document Publishing | Make page images from a PDF. It may fail without stopping publishing. |
 | Notification | Document Publishing | Deliver a message to a Member. Document Publishing decides when and what to say, and Membership supplies the address. |
 
-**Messages to a Contributor** are requests to Notification, not events. When an Administrator withdraws or corrects a Document, its Contributor is sent its title and the reason for the withdrawal or what was changed. The message is put together at that moment, because a Withdrawn Document keeps neither its title nor its Contributor. wuolalt keeps no copy once the email service has accepted it, and the email service is set to store no message content (ADR-0010). It is dropped and erased if it can't be delivered within 24 hours. It is not sent if the account has closed. A failed message never undoes or delays the Administrator's action.
+**Messages to a Contributor** are requests to Notification, not events. When an Administrator withdraws or corrects a Document, its Contributor is sent its title and the reason for the withdrawal or what was changed. The message is put together at that moment, because a Withdrawn Document keeps neither its title nor its Contributor. No copy is kept once it is delivered, and it is dropped and erased if it can't be delivered within 24 hours. It is not sent if the account has closed. A failed message never undoes or delays the Administrator's action.
