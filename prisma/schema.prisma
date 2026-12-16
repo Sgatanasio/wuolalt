@@ -1,0 +1,220 @@
+// Each context owns its own PostgreSQL schema (docs/architecture.md).
+// Give every model `@@schema("<context schema>")`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/lib/server/db/generated"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["document_publishing", "academic_catalogue", "membership", "discovery"]
+}
+
+// Membership
+
+/// A person with an account. Closing the account deletes the row, its sessions and its codes.
+model Member {
+  id              String    @id @default(uuid()) @db.Uuid
+  email           String    @unique
+  publicName      String    @map("public_name")
+  /// The Public Name in lower case: a Public Name is unique among open accounts, case ignored.
+  publicNameKey   String    @unique @map("public_name_key")
+  isAdministrator Boolean   @default(false) @map("is_administrator")
+  createdAt       DateTime  @map("created_at") @db.Timestamptz(3)
+  sessions        Session[]
+
+  @@map("member")
+  @@schema("membership")
+}
+
+/// A one-time sign-in code, stored only as a hash and erased once used.
+model SignInCode {
+  id        String   @id @default(uuid()) @db.Uuid
+  email     String
+  codeHash  String   @map("code_hash")
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+  attempts  Int      @default(0)
+
+  @@index([email])
+  @@map("sign_in_code")
+  @@schema("membership")
+}
+
+/// That a code was asked for, kept for an hour to enforce the rate limits. Holds only hashes.
+model CodeRequest {
+  id          String   @id @default(uuid()) @db.Uuid
+  emailHash   String   @map("email_hash")
+  ipHash      String   @map("ip_hash")
+  requestedAt DateTime @map("requested_at") @db.Timestamptz(3)
+
+  @@index([emailHash, requestedAt])
+  @@index([ipHash, requestedAt])
+  @@map("code_request")
+  @@schema("membership")
+}
+
+/// A signed-in device. Only the hash of the token in the cookie is stored.
+model Session {
+  tokenHash String   @id @map("token_hash")
+  memberId  String   @map("member_id") @db.Uuid
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(3)
+
+  @@index([memberId])
+  @@map("session")
+  @@schema("membership")
+}
+
+/// What a closed account still has to erase outside the database: its identity in the erasure
+/// file (`recorded`) and the email service's logs for `email`, which is set to `null` once they
+/// are erased, or after 24 hours at most. The row goes once both are done.
+model UnfinishedClosure {
+  memberId String   @id @map("member_id") @db.Uuid
+  email    String?
+  recorded Boolean  @default(false)
+  closedAt DateTime @map("closed_at") @db.Timestamptz(3)
+
+  @@map("unfinished_closure")
+  @@schema("membership")
+}
+
+// Academic Catalogue. Identities are the operator's slugs from the catalogue file.
+
+model CatalogueUniversity {
+  id      String            @id
+  name    String
+  degrees CatalogueDegree[]
+
+  @@map("university")
+  @@schema("academic_catalogue")
+}
+
+model CatalogueDegree {
+  id           String              @id
+  universityId String              @map("university_id")
+  code         String
+  name         String
+  university   CatalogueUniversity @relation(fields: [universityId], references: [id])
+  subjects     CatalogueSubject[]
+
+  @@index([universityId])
+  @@map("degree")
+  @@schema("academic_catalogue")
+}
+
+model CatalogueSubject {
+  id          String          @id
+  degreeId    String          @map("degree_id")
+  code        String
+  name        String
+  yearOfStudy Int?            @map("year_of_study")
+  degree      CatalogueDegree @relation(fields: [degreeId], references: [id])
+
+  @@index([degreeId])
+  @@map("subject")
+  @@schema("academic_catalogue")
+}
+
+// Discovery's copy of the catalogue, rebuilt by its re-read pass (ADR-0008). It holds facts
+// owned by the Academic Catalogue, so it has no foreign keys into it.
+
+model DiscoveryUniversity {
+  id   String @id
+  name String
+
+  @@map("university")
+  @@schema("discovery")
+}
+
+model DiscoveryDegree {
+  id           String @id
+  universityId String @map("university_id")
+  code         String
+  name         String
+
+  @@index([universityId])
+  @@map("degree")
+  @@schema("discovery")
+}
+
+model DiscoverySubject {
+  id          String @id
+  degreeId    String @map("degree_id")
+  code        String
+  name        String
+  yearOfStudy Int?   @map("year_of_study")
+
+  @@index([degreeId])
+  @@map("subject")
+  @@schema("discovery")
+}
+
+/// Discovery's copy of a Published Document: only what a Subject's list shows. A Document that is
+/// no longer Published, and a Public Name whose account has closed, are erased by the next pass.
+model DiscoveryDocument {
+  id           String   @id @db.Uuid
+  subjectId    String   @map("subject_id")
+  title        String
+  documentType String   @map("document_type")
+  academicYear Int      @map("academic_year")
+  publishedAt  DateTime @map("published_at") @db.Timestamptz(3)
+  /// The Contributor's Public Name, or `null` when the Document has no Contributor.
+  contributor  String?
+
+  @@index([subjectId])
+  @@map("document")
+  @@schema("discovery")
+}
+
+// Document Publishing
+
+/// A Document, Published or Withdrawn. A Published Document's PDF is in the file store under
+/// `fileKey` and never changes (ADR-0003). The Subject and the Contributor are other contexts'
+/// identities, so there are no foreign keys to them: nothing can remove a Subject in the first
+/// version (ADR-0005), and the Contributor is cleared by a re-read pass when their account closes
+/// (ADR-0008). Withdrawing erases every detail in the same transaction (ADR-0001); a Withdrawn
+/// Document keeps only its identity, when it was withdrawn, an Administrator's reason, and
+/// `fileKey` until its PDF has been erased and its identity added to the erasure file.
+/// A check constraint holds each state to exactly these columns.
+model Document {
+  id               String    @id @db.Uuid
+  /// published or withdrawn. A Withdrawn Document never becomes Published again.
+  state            String    @default("published")
+  fileKey          String?   @map("file_key")
+  title            String?
+  description      String?
+  subjectId        String?   @map("subject_id")
+  /// The year the Academic Year starts in: 2025 is 2025–26.
+  academicYear     Int?      @map("academic_year")
+  /// notes, solved-exam, exercises or formula-sheet.
+  documentType     String?   @map("document_type")
+  contributorId    String?   @map("contributor_id") @db.Uuid
+  publishedAt      DateTime? @map("published_at") @db.Timestamptz(3)
+  withdrawnAt      DateTime? @map("withdrawn_at") @db.Timestamptz(3)
+  /// Only when an Administrator withdrew it. Only Administrators see it.
+  withdrawalReason String?   @map("withdrawal_reason")
+
+  @@index([subjectId])
+  @@index([contributorId])
+  @@index([state, fileKey])
+  @@map("document")
+  @@schema("document_publishing")
+}
+
+/// A message to a Contributor about an Administrator's action, written in the same transaction
+/// as the action and put together then, since a Withdrawn Document keeps neither its title nor its
+/// Contributor. The worker's sending pass deletes it once sent, drops it when the account has
+/// closed, and drops it after 24 hours if it couldn't be sent.
+model PendingMessage {
+  id          String   @id @db.Uuid
+  /// The Contributor's identity. Their address is looked up when sending, so none is kept here.
+  recipientId String   @map("recipient_id") @db.Uuid
+  subject     String
+  body        String
+  createdAt   DateTime @map("created_at") @db.Timestamptz(3)
+
+  @@index([createdAt])
+  @@map("pending_message")
+  @@schema("document_publishing")
+}
