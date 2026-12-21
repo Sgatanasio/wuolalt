@@ -10,17 +10,19 @@
 	<title>Corregir «{data.document.title}» · wuolalt</title>
 </svelte:head>
 
-<main>
-	<h1>Corregir un documento</h1>
-	<p>
-		Puedes corregir los datos, pero no cambiar el PDF. Para otra versión, publica otro documento.
-	</p>
+<main class="narrow">
+	<div class="heading">
+		<h1>Corregir un documento</h1>
+		<p class="lead">
+			Puedes corregir los datos, pero no cambiar el PDF. Para otra versión, publica otro documento.
+		</p>
+	</div>
 
 	{#if form?.error}
-		<p role="alert">{form.error}</p>
+		<p class="alert" role="alert">{form.error}</p>
 	{/if}
 
-	<form method="POST">
+	<form class="card" method="POST">
 		{#each Object.entries(data.document) as [name, value] (name)}
 			{#if name !== 'id'}
 				<input type="hidden" name="shown-{name}" {value} />
@@ -52,23 +54,25 @@
 			</select>
 		</label>
 
-		<label>
-			Curso académico
-			<select name="academicYear" required value={values.academicYear}>
-				{#each data.academicYears as year (year.value)}
-					<option value={String(year.value)}>{year.label}</option>
-				{/each}
-			</select>
-		</label>
+		<div class="pair">
+			<label>
+				Curso académico
+				<select name="academicYear" required value={values.academicYear}>
+					{#each data.academicYears as year (year.value)}
+						<option value={String(year.value)}>{year.label}</option>
+					{/each}
+				</select>
+			</label>
 
-		<label>
-			Tipo de documento
-			<select name="documentType" required value={values.documentType}>
-				{#each data.documentTypes as type (type.value)}
-					<option value={type.value}>{type.label}</option>
-				{/each}
-			</select>
-		</label>
+			<label>
+				Tipo de documento
+				<select name="documentType" required value={values.documentType}>
+					{#each data.documentTypes as type (type.value)}
+						<option value={type.value}>{type.label}</option>
+					{/each}
+				</select>
+			</label>
+		</div>
 
 		<button>Guardar</button>
 	</form>

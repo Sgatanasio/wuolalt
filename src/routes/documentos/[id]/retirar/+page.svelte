@@ -9,20 +9,27 @@
 	<title>Retirar un documento · wuolalt</title>
 </svelte:head>
 
-<main>
+<main class="narrow">
 	<h1>Retirar «{data.document.title}»</h1>
 
 	{#if form?.error}
-		<p role="alert">{form.error}</p>
+		<p class="alert" role="alert">{form.error}</p>
 	{/if}
 
-	<p>
-		Retirar un documento no se puede deshacer. Borramos su PDF y sus datos, y no se puede recuperar.
-		Si quieres volver a compartirlo, tendrás que publicarlo de nuevo como un documento nuevo.
-	</p>
+	<div class="card">
+		<p>
+			Retirar un documento no se puede deshacer. Borramos su PDF y sus datos, y no se puede
+			recuperar. Si quieres volver a compartirlo, tendrás que publicarlo de nuevo como un documento
+			nuevo.
+		</p>
 
-	<form method="POST">
-		<button type="submit">Retirar para siempre</button>
-		<a href={resolve('/documentos/[id]', { id: data.document.id })}>Cancelar</a>
-	</form>
+		<form method="POST">
+			<div class="actions">
+				<button type="submit" class="danger">Retirar para siempre</button>
+				<a class="button secondary" href={resolve('/documentos/[id]', { id: data.document.id })}>
+					Cancelar
+				</a>
+			</div>
+		</form>
+	</div>
 </main>

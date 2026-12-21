@@ -6,7 +6,7 @@
 	/>
 </svelte:head>
 
-<main>
+<main class="narrow prose">
 	<h1>Aviso de privacidad</h1>
 
 	<p>
