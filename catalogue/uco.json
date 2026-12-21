@@ -1,0 +1,471 @@
+{
+	"universities": [
+		{
+			"id": "uco",
+			"name": "Universidad de Córdoba",
+			"degrees": [
+				{
+					"id": "gii",
+					"code": "2501799",
+					"name": "Grado en Ingeniería Informática",
+					"subjects": [
+						{
+							"id": "gii-introduccion-a-la-programacion",
+							"code": "101380",
+							"name": "Introducción a la Programación",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-calculo",
+							"code": "101383",
+							"name": "Cálculo",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-estadistica",
+							"code": "101386",
+							"name": "Estadística",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-fisica",
+							"code": "101387",
+							"name": "Física",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-economia-y-administracion-de-empresas",
+							"code": "101389",
+							"name": "Economía y Administración de Empresas",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-metodologia-de-la-programacion",
+							"code": "101381",
+							"name": "Metodología de la Programación",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-fundamentos-y-estructuras-de-computadores",
+							"code": "101382",
+							"name": "Fundamentos y Estructuras de Computadores",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-circuitos-y-sistemas-electronicos",
+							"code": "101388",
+							"name": "Circuitos y Sistemas Electrónicos",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-matematica-discreta",
+							"code": "101385",
+							"name": "Matemática Discreta",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-algebra-lineal",
+							"code": "101384",
+							"name": "Álgebra Lineal",
+							"yearOfStudy": 1
+						},
+						{
+							"id": "gii-programacion-orientada-a-objetos",
+							"code": "101402",
+							"name": "Programación Orientada a Objetos",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-bases-de-datos",
+							"code": "101391",
+							"name": "Bases de datos",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-sistemas-operativos",
+							"code": "101396",
+							"name": "Sistemas Operativos",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-ingenieria-del-software",
+							"code": "101393",
+							"name": "Ingeniería del Software",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-arquitectura-de-computadores",
+							"code": "101397",
+							"name": "Arquitectura de Computadores",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-programacion-y-administracion-de-sistemas",
+							"code": "101390",
+							"name": "Programación y Administración de Sistemas",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-estructuras-de-datos",
+							"code": "101392",
+							"name": "Estructuras de Datos",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-sistemas-de-informacion",
+							"code": "101394",
+							"name": "Sistemas de Información",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-sistemas-inteligentes",
+							"code": "101395",
+							"name": "Sistemas inteligentes",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-arquitectura-de-redes",
+							"code": "101398",
+							"name": "Arquitectura de Redes",
+							"yearOfStudy": 2
+						},
+						{
+							"id": "gii-programacion-web",
+							"code": "101400",
+							"name": "Programación Web",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-redes",
+							"code": "101401",
+							"name": "Redes",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-configuracion-y-evaluacion-de-sistemas-informaticos",
+							"code": "101403",
+							"name": "Configuración y Evaluación de Sistemas Informáticos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-diseno-y-construccion-de-software",
+							"code": "101405",
+							"name": "Diseño y Construcción de Software",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-gestion-de-sistemas-de-archivos-y-servicios-distribuidos",
+							"code": "101406",
+							"name": "Gestión de Sistemas de Archivos y servicios distribuidos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-legislacion-y-estandarizacion",
+							"code": "101404",
+							"name": "Legislación y Estandarización",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-ingenieria-de-requisitos",
+							"code": "101407",
+							"name": "Ingeniería de Requisitos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-ingenieria-sistemas-software-basados-en-conocimiento",
+							"code": "101408",
+							"name": "Ingeniería Sistemas Software basados en conocimiento",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-ingenieria-web",
+							"code": "101409",
+							"name": "Ingeniería Web",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-modelado-y-diseno-avanzado-de-software",
+							"code": "101410",
+							"name": "Modelado y Diseño Avanzado de Software",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-arquitecturas-avanzadas-de-procesadores",
+							"code": "101413",
+							"name": "Arquitecturas Avanzadas de Procesadores",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-sistemas-empotrados",
+							"code": "101418",
+							"name": "Sistemas Empotrados",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-diseno-avanzado-de-sistemas-digitales-y-procesadores",
+							"code": "101414",
+							"name": "Diseño Avanzado de Sistemas Digitales y Procesadores",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-interfaces-y-perifericos",
+							"code": "101417",
+							"name": "Interfaces y Periféricos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-arquitecturas-paralelas",
+							"code": "101419",
+							"name": "Arquitecturas paralelas",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-sistemas-en-tiempo-real",
+							"code": "101415",
+							"name": "Sistemas en Tiempo Real",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-fundamentos-de-sistemas-inteligentes-en-vision",
+							"code": "101421",
+							"name": "Fundamentos de Sistemas Inteligentes en Visión",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-vision-artificial",
+							"code": "283002",
+							"name": "Visión artificial",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-algoritmica",
+							"code": "101422",
+							"name": "Algorítmica",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-introduccion-al-aprendizaje-automatico",
+							"code": "101423",
+							"name": "Introducción al Aprendizaje Automático",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-procesadores-de-lenguajes",
+							"code": "101424",
+							"name": "Procesadores de Lenguajes",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-metaheuristicas",
+							"code": "101425",
+							"name": "Metaheurísticas",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-sistemas-interactivos",
+							"code": "101426",
+							"name": "Sistemas Interactivos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-depuracion-y-reduccion-de-datos",
+							"code": "283004",
+							"name": "Depuración y Reducción de Datos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-fundamentos-del-aprendizaje-computacional",
+							"code": "283005",
+							"name": "Fundamentos del Aprendizaje Computacional",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-adquisicion-gestion-y-gobernanza-de-datos",
+							"code": "283006",
+							"name": "Adquisición, Gestión y Gobernanza de Datos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-plataformas-big-data",
+							"code": "283007",
+							"name": "Plataformas Big Data",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-metodos-descriptivos-en-mineria-de-datos",
+							"code": "283008",
+							"name": "Métodos Descriptivos en Minería de Datos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-metodos-predictivos-en-mineria-de-datos",
+							"code": "283009",
+							"name": "Métodos Predictivos en Minería de Datos",
+							"yearOfStudy": 3
+						},
+						{
+							"id": "gii-proyectos",
+							"code": "101399",
+							"name": "Proyectos",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-seguridad-informatica",
+							"code": "101411",
+							"name": "Seguridad Informática",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-seguridad-de-la-informacion",
+							"code": "283001",
+							"name": "Seguridad de la Información",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-ingenieria-de-sistemas-moviles",
+							"code": "101412",
+							"name": "Ingeniería de Sistemas Móviles",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-trabajo-fin-de-grado",
+							"code": "101444",
+							"name": "Trabajo fin de grado",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-sistemas-tolerantes-a-fallos",
+							"code": "101420",
+							"name": "Sistemas Tolerantes a Fallos",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-redes-de-altas-prestaciones",
+							"code": "101416",
+							"name": "Redes de altas prestaciones",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-introduccion-a-la-mineria-de-datos",
+							"code": "101427",
+							"name": "Introducción a la Minería de Datos",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-introduccion-a-los-modelos-computacionales",
+							"code": "101428",
+							"name": "Introducción a los Modelos Computacionales",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-modelos-computacionales",
+							"code": "283003",
+							"name": "Modelos Computacionales",
+							"yearOfStudy": 4
+						},
+						{
+							"id": "gii-bases-de-datos-avanzadas",
+							"code": "101429",
+							"name": "Bases de datos avanzadas"
+						},
+						{
+							"id": "gii-sistemas-reconfigurables",
+							"code": "101433",
+							"name": "Sistemas reconfigurables"
+						},
+						{
+							"id": "gii-programacion-declarativa",
+							"code": "101435",
+							"name": "Programación declarativa"
+						},
+						{
+							"id": "gii-aplicaciones-avanzadas-de-la-vision-artificial",
+							"code": "283014",
+							"name": "Aplicaciones avanzadas de la visión artificial"
+						},
+						{
+							"id": "gii-ingles-profesional-para-ingenieria-informatica",
+							"code": "101438",
+							"name": "Inglés Profesional para Ingeniería Informática"
+						},
+						{
+							"id": "gii-codigos-y-criptografia",
+							"code": "101442",
+							"name": "Códigos y Criptografía"
+						},
+						{
+							"id": "gii-diseno-asistido-por-ordenador-aplicado-a-la-ingenieria-informatica",
+							"code": "101443",
+							"name": "Diseño Asistido por Ordenador Aplicado a la Ingeniería Informática"
+						},
+						{
+							"id": "gii-software-libre-y-compromiso-social",
+							"code": "101430",
+							"name": "Software libre y compromiso social"
+						},
+						{
+							"id": "gii-metodos-formales-en-ingenieria-del-software",
+							"code": "101431",
+							"name": "Métodos formales en Ingeniería del Software"
+						},
+						{
+							"id": "gii-testing-y-calidad-de-software",
+							"code": "283012",
+							"name": "Testing y calidad de software"
+						},
+						{
+							"id": "gii-redes-y-comunicaciones-especificas",
+							"code": "101432",
+							"name": "Redes y Comunicaciones Específicas"
+						},
+						{
+							"id": "gii-tecnicas-de-optimizacion",
+							"code": "101434",
+							"name": "Técnicas de optimización"
+						},
+						{
+							"id": "gii-informatica-grafica",
+							"code": "101436",
+							"name": "Informática gráfica"
+						},
+						{
+							"id": "gii-laboratorio-de-programacion",
+							"code": "283013",
+							"name": "Laboratorio de Programación"
+						},
+						{
+							"id": "gii-mineria-de-datos-avanzada",
+							"code": "101437",
+							"name": "Minería de datos avanzada"
+						},
+						{
+							"id": "gii-procesamiento-del-lenguaje-natural",
+							"code": "283015",
+							"name": "Procesamiento del Lenguaje Natural"
+						},
+						{
+							"id": "gii-auditoria-informatica",
+							"code": "101440",
+							"name": "Auditoría Informática"
+						},
+						{
+							"id": "gii-estadistica-computacional",
+							"code": "283019",
+							"name": "Estadística computacional"
+						},
+						{
+							"id": "gii-marketing-digital",
+							"code": "283020",
+							"name": "Marketing digital"
+						},
+						{
+							"id": "gii-practicas-externas",
+							"code": "283021",
+							"name": "Prácticas externas"
+						}
+					]
+				}
+			]
+		}
+	]
+}
