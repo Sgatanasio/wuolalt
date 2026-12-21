@@ -1,0 +1,5 @@
+# Which key encrypts the secrets. This is the public half; replace the placeholder with yours.
+creation_rules:
+  - path_regex: deploy/.*/secrets(\.sops)?\.yaml$
+    encrypted_regex: ^(data|stringData)$
+    age: age1PLACEHOLDER

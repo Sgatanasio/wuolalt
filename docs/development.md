@@ -1,6 +1,6 @@
 # Development
 
-How to work on the code. What it does and why is in `docs/architecture.md`, `docs/context-map.md` and `GLOSSARY.md`.
+How to work on the code. What it does and why is in `docs/architecture.md`, `docs/context-map.md` and `GLOSSARY.md`. How it is deployed is in `docs/deployment.md`.
 
 ## Commands
 
@@ -23,7 +23,7 @@ Node 26 (`.nvmrc`) and pnpm 10 (`packageManager` in `package.json`). Docker is n
 | `pnpm test:e2e` | Playwright. Builds the app and runs `e2e/serve.ts`: a throwaway PostgreSQL and MinIO in Docker, migrated and loaded with `e2e/catalogue.json`, with the built worker and web server against them. First run `pnpm exec playwright install chromium`. |
 | `pnpm build` | Build the web server into `build/`, the worker into `build/worker.js`, and the catalogue and Administrator scripts into `build/load-catalogue.js`, `build/appoint-administrator.js` and `build/revoke-administrator.js`. |
 
-CI (`.github/workflows/ci.yml`) runs the same commands, then builds the Docker image. On `main` it pushes the image to GHCR tagged with the commit SHA.
+CI (`.github/workflows/ci.yml`) runs the same commands, then builds the Docker image. On `main` it pushes the image to GHCR tagged `main-<run number>-<commit SHA>`, and Flux deploys it (`docs/deployment.md`).
 
 ## Where things are
 

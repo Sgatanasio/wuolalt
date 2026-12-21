@@ -1,0 +1,51 @@
+# Finds the newest image CI pushed from main and commits its tag to deploy/wuolalt.
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageRepository
+metadata:
+  name: wuolalt
+  namespace: flux-system
+spec:
+  image: ghcr.io/sgatanasio/wuolalt
+  interval: 5m
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImagePolicy
+metadata:
+  name: wuolalt
+  namespace: flux-system
+spec:
+  imageRepositoryRef:
+    name: wuolalt
+  # CI's tags are main-<run number>-<commit>; the highest run number is the newest.
+  filterTags:
+    pattern: '^main-(?P<run>[0-9]+)-[0-9a-f]{40}$'
+    extract: '$run'
+  policy:
+    numerical:
+      order: asc
+---
+apiVersion: image.toolkit.fluxcd.io/v1
+kind: ImageUpdateAutomation
+metadata:
+  name: wuolalt
+  namespace: flux-system
+spec:
+  interval: 5m
+  sourceRef:
+    kind: GitRepository
+    name: flux-system
+  git:
+    checkout:
+      ref:
+        branch: main
+    commit:
+      author:
+        name: fluxcdbot
+        email: fluxcdbot@users.noreply.github.com
+      # Without [skip ci] this commit would build a new image, which would be committed, forever.
+      messageTemplate: 'Deploy the newest image [skip ci]'
+    push:
+      branch: main
+  update:
+    path: ./deploy/wuolalt
+    strategy: Setters

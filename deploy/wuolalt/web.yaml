@@ -1,0 +1,86 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: web
+spec:
+  selector:
+    app: web
+  ports:
+    - port: 80
+      targetPort: 3000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: web
+  template:
+    metadata:
+      labels:
+        app: web
+    spec:
+      # Longer than the server's own 30 seconds to finish open requests.
+      terminationGracePeriodSeconds: 40
+      automountServiceAccountToken: false
+      securityContext:
+        # The node user of the image.
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Migrates before the new code starts. Prisma takes a lock, so web and worker can both do it.
+        - name: migrate
+          image: ghcr.io/sgatanasio/wuolalt
+          command: [node_modules/.bin/prisma, migrate, deploy]
+          env: &database
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://wuolalt:$(POSTGRES_PASSWORD)@postgres:5432/wuolalt
+          securityContext: &locked-down
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+      containers:
+        - name: web
+          image: ghcr.io/sgatanasio/wuolalt
+          env: *database
+          envFrom:
+            - configMapRef:
+                name: wuolalt
+            - secretRef:
+                name: wuolalt
+          securityContext: *locked-down
+          ports:
+            - containerPort: 3000
+          # The home page reads the database; the privacy notice doesn't, so a database fault
+          # takes web out of service without restarting it.
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 3000
+            periodSeconds: 10
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /privacidad
+              port: 3000
+            initialDelaySeconds: 15
+            periodSeconds: 20
+            timeoutSeconds: 5
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            # Publishing holds a whole PDF of up to 50 MB in memory.
+            limits:
+              memory: 1Gi

@@ -17,6 +17,16 @@ updates:
     directory: /
     schedule:
       interval: weekly
+  - package-ecosystem: docker
+    directory: /deploy/wuolalt
+    schedule:
+      interval: weekly
+    ignore:
+      # Flux updates the app's own image.
+      - dependency-name: ghcr.io/sgatanasio/wuolalt
+      # A new major version needs a dump and restore.
+      - dependency-name: postgres
+        update-types: [version-update:semver-major]
   - package-ecosystem: docker-compose
     directory: /
     schedule:

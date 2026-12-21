@@ -45,8 +45,8 @@ Nothing is announced. Every minute or so, a reacting context compares what it ho
 
 ## Delivery
 
-- **CI** runs on GitHub Actions: format, lint, typecheck, tests and build. It pushes one image, tagged by commit, to GHCR.
-- **Flux** in the cluster applies the **Kustomize** manifests from the repo and deploys new images. Nothing outside the laptop connects to the cluster.
+- **CI** runs on GitHub Actions: format, lint, typecheck, tests and build. It pushes one image to GHCR, tagged with the run number and the commit.
+- **Flux** in the cluster applies the **Kustomize** manifests from the repo and deploys new images by committing their tag. Nothing outside the laptop connects to the cluster.
 - **Secrets** are committed encrypted with **SOPS** and **age**. Flux decrypts them, and the key lives only on the laptop and in the operator's password manager.
 - Only production runs on the laptop. Development uses `pnpm dev` against a PostgreSQL in Docker Compose. Changes to the manifests are tried in k3d first.
 
