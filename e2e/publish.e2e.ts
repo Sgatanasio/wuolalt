@@ -48,7 +48,9 @@ test('a Member publishes a PDF, and a reader previews and downloads it', async (
 	await expect(async () => {
 		await page.goto('/asignaturas/gii-calculo');
 		const item = page.getByRole('listitem').filter({ hasText: title });
-		await expect(item).toContainText(`Apuntes · 2025–26 · ${publicName}`, { timeout: 1000 });
+		await expect(item.getByText('Apuntes', { exact: true })).toBeVisible({ timeout: 1000 });
+		await expect(item.getByText('2025–26', { exact: true })).toBeVisible({ timeout: 1000 });
+		await expect(item.getByText(publicName, { exact: true })).toBeVisible({ timeout: 1000 });
 	}).toPass({ timeout: 15_000 });
 	await page.getByRole('link', { name: title }).click();
 	await expect(page).toHaveURL(documentUrl);

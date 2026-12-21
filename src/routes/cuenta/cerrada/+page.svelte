@@ -6,8 +6,8 @@
 	<title>Cuenta cerrada · wuolalt</title>
 </svelte:head>
 
-<main>
+<main class="narrow">
 	<h1>Cuenta cerrada</h1>
-	<p>Tu cuenta se ha cerrado.</p>
-	<p><a href={resolve('/')}>Volver al inicio</a></p>
+	<p class="lead">Tu cuenta se ha cerrado.</p>
+	<div class="actions"><a class="button secondary" href={resolve('/')}>Volver al inicio</a></div>
 </main>
