@@ -31,7 +31,7 @@
 		"test:e2e": "playwright test"
 	},
 	"dependencies": {
-		"@aws-sdk/client-s3": "^3.1190.0",
+		"@aws-sdk/client-s3": "^3.1193.0",
 		"@prisma/adapter-pg": "^7.10.1",
 		"@prisma/client": "^7.10.1",
 		"pdf-lib": "^1.17.1",
@@ -43,7 +43,7 @@
 		"@fontsource-variable/manrope": "^5.3.2",
 		"@fontsource-variable/roboto-mono": "^5.3.1",
 		"@fontsource-variable/work-sans": "^5.3.1",
-		"@playwright/test": "^1.65.1",
+		"@playwright/test": "^1.66.1",
 		"@sveltejs/adapter-node": "^6.0.2",
 		"@sveltejs/kit": "^3.2.0",
 		"@sveltejs/vite-plugin-svelte": "^7.3.1",
