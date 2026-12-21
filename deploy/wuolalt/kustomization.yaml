@@ -1,0 +1,21 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: wuolalt
+resources:
+  - namespace.yaml
+  # Made from secrets.example.yaml and encrypted: see docs/deployment.md. Nothing deploys without it.
+  - secrets.sops.yaml
+  - postgres.yaml
+  - web.yaml
+  - worker.yaml
+  - cloudflared.yaml
+  - network-policies.yaml
+# Named with a hash of its content, so changing it restarts web and worker.
+configMapGenerator:
+  - name: wuolalt
+    envs:
+      - config.env
+images:
+  # Flux rewrites this tag (deploy/image-automation). To hold a version, suspend the automation first.
+  - name: ghcr.io/sgatanasio/wuolalt
+    newTag: 6d514a0ce0769fdc97690de5d52e0d82f94cbe83 # {"$imagepolicy": "flux-system:wuolalt:tag"}

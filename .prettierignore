@@ -8,6 +8,9 @@ bun.lockb
 # Miscellaneous
 /static/
 
+# Written by Flux, or edited by it
+/deploy/
+
 # Prose and agent files are written by hand
 *.md
 .agents/

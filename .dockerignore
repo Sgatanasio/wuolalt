@@ -10,5 +10,7 @@ playwright-report
 .agents
 .claude
 docs
+deploy
+.sops.yaml
 notes
 frontend-design

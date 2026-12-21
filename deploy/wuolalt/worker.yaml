@@ -1,0 +1,59 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: worker
+spec:
+  replicas: 1
+  # Stop the old worker before starting the new one, so passes never overlap.
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: worker
+  template:
+    metadata:
+      labels:
+        app: worker
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        # The node user of the image.
+        runAsUser: 1000
+        runAsGroup: 1000
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      initContainers:
+        # Migrates before the new code starts. Prisma takes a lock, so web and worker can both do it.
+        - name: migrate
+          image: ghcr.io/sgatanasio/wuolalt
+          command: [node_modules/.bin/prisma, migrate, deploy]
+          env: &database
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres
+                  key: POSTGRES_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://wuolalt:$(POSTGRES_PASSWORD)@postgres:5432/wuolalt
+          securityContext: &locked-down
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+      containers:
+        - name: worker
+          image: ghcr.io/sgatanasio/wuolalt
+          env: *database
+          envFrom:
+            - configMapRef:
+                name: wuolalt
+            - secretRef:
+                name: wuolalt
+          securityContext: *locked-down
+          command: [node, build/worker.js]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi
