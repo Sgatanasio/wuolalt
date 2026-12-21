@@ -2,4 +2,4 @@
 creation_rules:
   - path_regex: deploy/.*/secrets(\.sops)?\.yaml$
     encrypted_regex: ^(data|stringData)$
-    age: age1PLACEHOLDER
+    age: age1wz6vwngmxar8dgxjzcyg6ey8hpnqzdvssalz92ssq0szyzzs8d7qz7qewe
