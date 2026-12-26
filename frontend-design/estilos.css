@@ -1,9 +1,10 @@
-/* wuolalt, maquetas v2
+/* Heylenn, maquetas v2
    World: the reprografía counter. Neutral page, maroon for the brand and the main action, and all the
    other color on card covers, one color per field of study.
    The colors follow the Spanish academic ones, as listed by the Universidad de Jaén
    (ujaen.es/gobierno/rectorado, "Colores académicos") and the catalogue of academic dress published by
-   the UMH (protocolo.umh.es). The hex values are ours. */
+   the UMH (protocolo.umh.es). The hex values are ours. Each field takes the color most of its degrees
+   have there, so Derecho is orange and Medicina pearl grey, not their own red and yellow. */
 
 @font-face { font-family: 'Bricolage Grotesque'; src: url(fonts/bricolage-grotesque.woff2) format('woff2'); font-weight: 200 800; font-display: swap; }
 @font-face { font-family: 'Instrument Sans'; src: url(fonts/instrument-sans.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
@@ -28,14 +29,9 @@
 
 /* cover: the card. ink: text on it. tint: a hover on white. */
 .turqui   { --cover: #23479a; --ink: #fff;    --tint: #eaeffa; }
-.burdeos  { --cover: #7c1f45; --ink: #fff;    --tint: #f8ebf1; }
-.amarillo { --cover: #f5c62e; --ink: #2c2200; --tint: #fef6d9; }
 .perla    { --cover: #bfc8d2; --ink: #1b232b; --tint: #eef1f4; }
-.malva    { --cover: #b99be0; --ink: #23123b; --tint: #f4eefb; }
-.verde    { --cover: #1c7a4b; --ink: #fff;    --tint: #e6f4ec; }
 .celeste  { --cover: #86c9ee; --ink: #06283b; --tint: #e7f5fc; }
 .naranja  { --cover: #f28c3a; --ink: #331600; --tint: #fef0e4; }
-.rojo     { --cover: #bd2a2e; --ink: #fff;    --tint: #fbeaea; }
 .marron   { --cover: #85502f; --ink: #fff;    --tint: #f7eee8; }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -200,9 +196,9 @@ form .button { justify-self: start; }
 .enter h1 { margin-bottom: 12px; }
 .enter .lead { margin-bottom: 32px; color: var(--soft); }
 .turnstile { display: grid; place-items: center; width: 300px; max-width: 100%; height: 65px; border: 1px solid var(--line); background: var(--raised); color: var(--muted); font-size: 13px; }
-.pile { display: flex; flex-direction: column; align-items: center; border-bottom: 4px solid var(--text); }
-.pile a { display: flex; align-items: center; justify-content: space-between; gap: 16px; border-radius: 4px; background: var(--cover); color: var(--ink); padding: 0 20px; font-weight: 500; white-space: nowrap; box-shadow: inset 0 1px 0 rgb(255 255 255 / .22), inset 0 -1px 0 rgb(0 0 0 / .14); }
-.pile a::after { content: ''; width: 12px; align-self: stretch; border-inline: 1px solid currentColor; opacity: .5; }
+.books { position: relative; aspect-ratio: 5 / 4; min-width: 0; }
+.books canvas { position: absolute; inset: 0; display: block; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
+.books canvas:active { cursor: grabbing; }
 
 /* Foot: the 38 degrees again, as a strip */
 .strip { display: flex; height: 8px; }

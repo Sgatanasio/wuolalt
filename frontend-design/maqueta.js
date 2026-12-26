@@ -55,7 +55,7 @@ const pages = {
   grado() {
     const d = D.find((x) => x.id === params.get('g')) ?? D.find((x) => x.id === 'gii');
     const years = [...new Set(d.subjects.map((s) => s[3] ?? null))].sort((a, b) => (a ?? 99) - (b ?? 99));
-    document.title = `${d.name} · wuolalt`;
+    document.title = `${d.name} · Heylenn`;
     return `<div class="wrap">${trail(home, uni)}
       <header class="cover wire big ${d.color}"><div><h1>${esc(d.name)}</h1></div>
         <div><p class="num" style="margin-bottom:16px">Código ${d.code} · ${many(d.subjects.length, 'asignatura', 'asignaturas')}</p><nav class="jumps" aria-label="Cursos">${years.map((y) => `<a href="#c${y ?? 0}">${yearName(y)}</a>`).join('')}</nav></div></header>
@@ -63,7 +63,7 @@ const pages = {
   },
   asignatura() {
     const { d, s } = findSubject(params.get('s')) ?? findSubject(WITH_DOCS);
-    document.title = `${s[2]} · wuolalt`;
+    document.title = `${s[2]} · Heylenn`;
     const docs = s[0] === WITH_DOCS ? DOCS : [];
     return `<div class="wrap">${trail(home, uni, [d.name, `grado.html?g=${d.id}`])}
       <header class="cover wire big low ${d.color}"><h1>${esc(s[2])}</h1><p class="num">Código ${s[1]} · ${yearName(s[3])}</p></header>
@@ -96,10 +96,9 @@ const pages = {
         <h2 style="margin-top:28px">Antes de publicar</h2><ul><li>Comprueba que el PDF se lee bien y no tiene páginas cortadas.</li><li>Quita los datos personales que aparezcan en sus páginas, como tu nombre o tu DNI.</li><li>Después podrás corregir los datos, pero no cambiar el PDF.</li></ul></aside></div></div>`;
   },
   entrar() {
-    const pile = [['medicina', 72], ['derecho', 80], ['historia', 76], ['veterinaria', 88], ['psicologia', 78], ['turismo', 92], ['fisica', 84], ['gii', 96]];
     return `<div class="wrap enter"><div><h1 class="page-title">Entrar</h1><p class="lead">Te enviaremos un código por correo. No hace falta contraseña: si es la primera vez, abrirás tu cuenta.</p>
       <form onsubmit="return false"><label class="f">Correo @uco.es<input class="field-input" type="email" autocomplete="email"></label><div class="turnstile">Verificación de Cloudflare</div><button class="button">Enviarme un código</button></form></div>
-      <div class="pile">${pile.map(([id, w], i) => { const d = D.find((x) => x.id === id); return `<a class="${d.color}" href="grado.html?g=${id}" style="width:${w}%;height:${36 + Math.round(d.subjects.length / 10) * 4 - 16}px;translate:${[4, -8, 12, 0, -12, 8, -4, 0][i]}px 0">${esc(short(d))}</a>`; }).join('')}</div></div>`;
+      <div class="books" id="books" role="img" aria-label="Una pila de libros y tres libros de pie, cada uno con el color y el nombre de un grado"></div></div>`;
   },
 };
 
@@ -125,7 +124,7 @@ const firstPage = `<svg viewBox="0 0 720 900" role="img" aria-label="Primera pá
 const signedIn = page === 'publicar';
 const here = (on) => (on ? ' aria-current="page"' : '');
 document.body.insertAdjacentHTML('afterbegin', `
-  <header class="top"><div class="wrap"><a class="brand" href="index.html"><img src="favicon.svg" alt="">wuolalt</a>${page === 'inicio' ? '' : searchBox()}
+  <header class="top"><div class="wrap"><a class="brand" href="index.html"><img src="favicon.svg" alt="">Heylenn</a>${page === 'inicio' ? '' : searchBox()}
     <nav aria-label="Principal"><a href="universidad.html"${here(!['publicar', 'entrar'].includes(page))}>Explorar</a>${signedIn ? `<a href="publicar.html"${here(true)}>Publicar</a><a href="#">Mis documentos</a><span class="member">marta_dls</span><button type="button">Salir</button>` : `<a href="entrar.html"${here(page === 'entrar')}>Entrar</a>`}</nav></div></header>
   <main>${pages[page]()}</main>
   <footer class="foot"><div class="wrap"><a href="#">Privacidad</a></div><div class="strip" aria-hidden="true">${D.map((d) => `<i class="${d.color}" style="flex:${d.subjects.length}"></i>`).join('')}</div></footer>`);
