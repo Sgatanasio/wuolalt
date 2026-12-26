@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Cuenta cerrada · wuolalt</title>
+	<title>Cuenta cerrada · Heylenn</title>
 </svelte:head>
 
 <main class="narrow">

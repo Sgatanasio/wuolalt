@@ -23,9 +23,15 @@ const EMPTY_VALUES = {
 	documentType: ''
 };
 
-export const load: PageServerLoad = async ({ locals }) => {
+export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.member) redirect(303, '/entrar');
-	return await documentFormOptions();
+	const options = await documentFormOptions();
+	// A Subject's page links here with its Subject already chosen.
+	const wanted = url.searchParams.get('asignatura');
+	const exists = options.subjectGroups.some((group) =>
+		group.subjects.some((subject) => subject.id === wanted)
+	);
+	return { ...options, subjectId: wanted && exists ? wanted : '' };
 };
 
 export const actions: Actions = {

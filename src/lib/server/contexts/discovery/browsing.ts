@@ -12,6 +12,11 @@ export interface DegreeView {
 	name: string;
 }
 
+export interface DegreeInList extends DegreeView {
+	/** How many Subjects it has. */
+	subjects: number;
+}
+
 export interface SubjectInList {
 	id: string;
 	code: string;
@@ -30,7 +35,7 @@ export interface YearGroup {
 
 export interface UniversityPage {
 	university: UniversityView;
-	degrees: DegreeView[];
+	degrees: DegreeInList[];
 }
 
 export interface DegreePage {
@@ -73,7 +78,16 @@ export function createBrowsing(db: Database) {
 			const found = await db.discoveryUniversity.findUnique({ where: { id }, ...university });
 			if (!found) return null;
 			const degrees = await db.discoveryDegree.findMany({ where: { universityId: id }, ...degree });
-			return { university: found, degrees: degrees.sort(byName) };
+			const counts = await db.discoverySubject.groupBy({
+				by: ['degreeId'],
+				where: { degreeId: { in: degrees.map((d) => d.id) } },
+				_count: true
+			});
+			const subjects = new Map(counts.map((row) => [row.degreeId, row._count]));
+			return {
+				university: found,
+				degrees: degrees.map((d) => ({ ...d, subjects: subjects.get(d.id) ?? 0 })).sort(byName)
+			};
 		},
 
 		async degree(id: string): Promise<DegreePage | null> {

@@ -3,7 +3,7 @@
 </script>
 
 <svelte:head>
-	<title>Cerrar mi cuenta · wuolalt</title>
+	<title>Cerrar mi cuenta · Heylenn</title>
 </svelte:head>
 
 <main class="narrow">

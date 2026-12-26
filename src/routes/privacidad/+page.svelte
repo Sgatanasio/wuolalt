@@ -1,8 +1,8 @@
 <svelte:head>
-	<title>Aviso de privacidad · wuolalt</title>
+	<title>Aviso de privacidad · Heylenn</title>
 	<meta
 		name="description"
-		content="Qué datos guarda wuolalt, quién más los trata y cuándo se borran."
+		content="Qué datos guarda Heylenn, quién más los trata y cuándo se borran."
 	/>
 </svelte:head>
 
@@ -48,7 +48,7 @@
 
 	<h3>Cloudflare</h3>
 	<p>
-		Todas las visitas llegan a wuolalt a través de Cloudflare, que descifra cada petición. Por eso
+		Todas las visitas llegan a Heylenn a través de Cloudflare, que descifra cada petición. Por eso
 		ve tu dirección IP y lo que envías y recibes, incluidos tu correo y los PDF que subes. No guarda
 		copia de las páginas ni de los PDF: su caché está desactivada para todo el sitio. Lo que
 		registre de cada petición sigue su propia política. Cloudflare no es una empresa de la UE; el
@@ -65,7 +65,7 @@
 		72 horas en terminar.
 	</p>
 	<p>
-		Un aviso que no se puede entregar se descarta y se borra de wuolalt en un plazo máximo de 24
+		Un aviso que no se puede entregar se descarta y se borra de Heylenn en un plazo máximo de 24
 		horas.
 	</p>
 

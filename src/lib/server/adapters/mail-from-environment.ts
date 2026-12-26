@@ -13,7 +13,7 @@ export function mailFromEnvironment(clock: Clock): Mail {
 	if (BREVO_API_KEY && MAIL_FROM)
 		return createBrevoMail({
 			apiKey: BREVO_API_KEY,
-			sender: { email: MAIL_FROM, name: 'wuolalt' },
+			sender: { email: MAIL_FROM, name: 'Heylenn' },
 			baseUrl: BREVO_API_URL || undefined
 		});
 	if (MAIL_OUTBOX_DIR) return createOutboxMail(MAIL_OUTBOX_DIR, clock);

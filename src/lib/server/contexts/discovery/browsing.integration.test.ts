@@ -56,7 +56,10 @@ describe('browsing the catalogue', () => {
 		expect(await discovery.universities()).toEqual([uco]);
 		expect(await discovery.university('uco')).toEqual({
 			university: uco,
-			degrees: [gii, { id: 'gm', code: '0612', name: 'Grado en Matemáticas' }]
+			degrees: [
+				{ ...gii, subjects: 5 },
+				{ id: 'gm', code: '0612', name: 'Grado en Matemáticas', subjects: 0 }
+			]
 		});
 		expect(await discovery.university('nowhere')).toBeNull();
 	});

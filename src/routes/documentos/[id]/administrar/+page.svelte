@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Administrar un documento · wuolalt</title>
+	<title>Administrar un documento · Heylenn</title>
 </svelte:head>
 
 <main class="narrow">

@@ -4,6 +4,7 @@
 // PostgreSQL schema, "discovery".
 import type { Database } from '../../db';
 import { createBrowsing } from './browsing';
+import { createFinding } from './finding';
 import { syncCatalogue, type CatalogueSource } from './catalogue-copy';
 import { syncDocuments, type DocumentSource, type PublicNameSource } from './document-copy';
 
@@ -20,6 +21,7 @@ export interface DiscoveryDependencies {
 export function createDiscovery({ db, catalogue, documents, members }: DiscoveryDependencies) {
 	return {
 		...createBrowsing(db),
+		...createFinding(db),
 
 		/**
 		 * One re-read pass (ADR-0008): brings Discovery's copy in line with what the other contexts
@@ -33,7 +35,9 @@ export function createDiscovery({ db, catalogue, documents, members }: Discovery
 }
 
 export type Discovery = ReturnType<typeof createDiscovery>;
+export type { CatalogueMatch } from './finding';
 export type {
+	DegreeInList,
 	DegreePage,
 	DegreeView,
 	DocumentInList,
