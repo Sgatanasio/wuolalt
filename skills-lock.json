@@ -112,6 +112,13 @@
       "source": "mattpocock/skills",
       "sourceType": "github"
     },
+    "reverse-api-engineer": {
+      "commit": "2fdabfae9fa7bd3ac85d8f502f8a91ac22ffc639",
+      "computedHash": "7de5f364b9f38db4a07890f729248ca7489990d1198bd8a042d32d74a6711b67",
+      "skillPath": "skills/reverse-api-engineer/SKILL.md",
+      "source": "kalil0321/reverse-api-engineer",
+      "sourceType": "github"
+    },
     "setup-matt-pocock-skills": {
       "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f",
       "computedHash": "3262bb8a8f956e7f74d86739fdba726eef9fe0db5036d52cfe712d2b29cbe557",

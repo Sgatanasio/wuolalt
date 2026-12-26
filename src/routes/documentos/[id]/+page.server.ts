@@ -13,6 +13,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 	// A Published Document's Subject always exists (ADR-0005).
 	if (!subject) throw new Error('a Published Document has no Subject');
 	const degree = await catalogue().degree(subject.degreeId);
+	const university = degree && (await catalogue().university(degree.universityId));
 	const contributor = document.contributorId
 		? await membership().publicNameOf(document.contributorId)
 		: null;
@@ -28,6 +29,7 @@ export const load: PageServerLoad = async ({ params, locals }) => {
 		},
 		subject: { id: subject.id, name: subject.name },
 		degree: degree && { id: degree.id, name: degree.name },
+		university: university && { id: university.id, name: university.name },
 		contributor,
 		isContributor: locals.member !== null && locals.member.id === document.contributorId,
 		isAdministrator: locals.member?.isAdministrator ?? false

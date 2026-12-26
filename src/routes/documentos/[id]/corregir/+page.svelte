@@ -7,7 +7,7 @@
 </script>
 
 <svelte:head>
-	<title>Corregir «{data.document.title}» · wuolalt</title>
+	<title>Corregir «{data.document.title}» · Heylenn</title>
 </svelte:head>
 
 <main class="narrow">

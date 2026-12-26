@@ -35,6 +35,7 @@ export async function documentFormOptions() {
 			.filter((degree) => degree.universityId === university.id)
 			.sort(byName)
 			.map((degree) => ({
+				degreeId: degree.id,
 				label: `${university.name} · ${degree.name}`,
 				subjects: subjects
 					.filter((subject) => subject.degreeId === degree.id)

@@ -69,8 +69,8 @@ export async function withdrawDocument(
 				tx,
 				{
 					recipientId: row.contributor_id,
-					subject: 'Se ha retirado uno de tus documentos de wuolalt',
-					body: `Un administrador ha retirado tu documento «${row.title}» de wuolalt.\n\nMotivo: ${reason}\n\nLa retirada es definitiva: el documento y su PDF se han borrado.`
+					subject: 'Se ha retirado uno de tus documentos de Heylenn',
+					body: `Un administrador ha retirado tu documento «${row.title}» de Heylenn.\n\nMotivo: ${reason}\n\nLa retirada es definitiva: el documento y su PDF se han borrado.`
 				},
 				clock.now()
 			);

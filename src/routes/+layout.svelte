@@ -3,12 +3,20 @@
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
 	import favicon from '#lib/assets/favicon.svg';
-	import Icon from '#lib/components/Icon.svelte';
+	import CatalogueSearch from '#lib/components/CatalogueSearch.svelte';
+	import { FIELD_COLORS } from '#lib/degree-fields.ts';
 	import type { LayoutProps } from './$types';
 
 	let { children, data }: LayoutProps = $props();
 
-	const BROWSING = ['/', '/universidades/[id]', '/grados/[id]', '/asignaturas/[id]'];
+	const EXPLORING = [
+		'/',
+		'/buscar',
+		'/universidades/[id]',
+		'/grados/[id]',
+		'/asignaturas/[id]',
+		'/documentos/[id]'
+	];
 	const current = (...routes: string[]) =>
 		routes.includes(page.route.id ?? '') ? 'page' : undefined;
 </script>
@@ -19,44 +27,49 @@
 
 <div class="shell">
 	<header>
-		<a class="brand" href={resolve('/')}>
-			<span class="mark"><Icon name="book" /></span>
-			wuolalt
-		</a>
-		<nav aria-label="Principal">
-			<a href={resolve('/')} aria-current={current(...BROWSING)}>
-				<Icon name="explore" /> Explorar
+		<div class="bar">
+			<a class="brand" href={resolve('/')}>
+				<img src={favicon} alt="" width="32" height="32" />
+				Heylenn
 			</a>
-			{#if data.publicName}
-				<a href={resolve('/publicar')} aria-current={current('/publicar')}>
-					<Icon name="publish" /> Publicar
-				</a>
-				<a href={resolve('/mis-documentos')} aria-current={current('/mis-documentos')}>
-					<Icon name="documents" /> Mis documentos
-				</a>
-			{:else}
-				<a href={resolve('/entrar')} aria-current={current('/entrar')}>
-					<Icon name="enter" /> Entrar
-				</a>
+			<!-- The home page has a large one of its own. -->
+			{#if page.route.id !== '/'}
+				<div class="search">
+					<CatalogueSearch
+						value={page.route.id === '/buscar' ? (page.url.searchParams.get('q') ?? '') : ''}
+					/>
+				</div>
 			{/if}
-		</nav>
-		{#if data.publicName}
-			<div class="member">
-				<span>{data.publicName}</span>
-				<form method="POST" action={resolve('/salir')}>
-					<button>Salir</button>
-				</form>
-			</div>
-		{/if}
+			<nav aria-label="Principal">
+				<a href={resolve('/')} aria-current={current(...EXPLORING)}>Explorar</a>
+				{#if data.publicName}
+					<a href={resolve('/publicar')} aria-current={current('/publicar')}>Publicar</a>
+					<a href={resolve('/mis-documentos')} aria-current={current('/mis-documentos')}>
+						Mis documentos
+					</a>
+				{:else}
+					<a href={resolve('/entrar')} aria-current={current('/entrar')}>Entrar</a>
+				{/if}
+			</nav>
+			{#if data.publicName}
+				<div class="member">
+					<span title={data.publicName}>{data.publicName}</span>
+					<form method="POST" action={resolve('/salir')}>
+						<button>Salir</button>
+					</form>
+				</div>
+			{/if}
+		</div>
 	</header>
 
-	<div class="content">
-		{@render children()}
+	{@render children()}
 
-		<footer>
-			<a href={resolve('/privacidad')}>Privacidad</a>
-		</footer>
-	</div>
+	<footer>
+		<div class="bar"><a href={resolve('/privacidad')}>Privacidad</a></div>
+		<div class="strip" aria-hidden="true">
+			{#each FIELD_COLORS as color (color)}<i class={color}></i>{/each}
+		</div>
+	</footer>
 </div>
 
 <style>
@@ -66,160 +79,156 @@
 		min-height: 100vh;
 	}
 
-	header {
+	.bar {
 		display: flex;
-		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem 1rem;
+		width: 100%;
+		max-width: 78rem;
+		min-height: 4rem;
+		margin-inline: auto;
+		padding-inline: 2rem;
+	}
+
+	header {
 		border-bottom: 1px solid var(--line);
-		background: var(--surface-low);
-		padding: 0.75rem 1rem;
+		background: var(--card);
+	}
+
+	header .bar {
+		gap: 1.5rem;
 	}
 
 	.brand {
 		display: flex;
 		align-items: center;
-		gap: 0.625rem;
+		gap: 0.75rem;
 		color: var(--text);
-		font: 700 1.125rem var(--heading-font);
+		font: 600 1.125rem/1 var(--heading-font);
 		text-decoration: none;
 	}
 
-	.mark {
-		display: grid;
-		place-items: center;
-		width: 2.25rem;
-		height: 2.25rem;
-		border-radius: var(--radius);
-		background: var(--primary);
-		color: var(--on-primary);
+	.brand:hover {
+		color: var(--text);
+	}
+
+	.search {
+		flex: 0 1 22.5rem;
+		min-width: 0;
 	}
 
 	nav {
 		display: flex;
-		flex-wrap: wrap;
 		gap: 0.25rem;
+		margin-left: auto;
 	}
 
-	nav a {
+	nav a,
+	.member button {
 		display: flex;
 		align-items: center;
-		gap: 0.5rem;
-		min-height: 2.75rem;
-		border: 1px solid transparent;
-		border-radius: var(--radius);
-		padding: 0.5rem 0.75rem;
+		min-height: 2.25rem;
+		border: 0;
+		border-radius: 8px;
+		background: none;
+		padding: 0 0.75rem;
 		color: var(--text-soft);
 		font-size: 0.875rem;
-		font-weight: 600;
+		font-weight: 500;
 		text-decoration: none;
+		white-space: nowrap;
+		transition:
+			background-color 150ms var(--ease),
+			color 150ms var(--ease);
 	}
 
-	nav a:hover {
-		background: var(--surface-high);
+	nav a:hover,
+	.member button:hover {
+		background: var(--raised);
 		color: var(--text);
 	}
 
 	nav a[aria-current] {
-		border-color: var(--line);
-		background: var(--card);
-		color: var(--primary);
+		color: var(--accent);
 	}
 
 	.member {
 		display: flex;
-		flex: 1;
-		align-items: center;
-		justify-content: space-between;
-		gap: 0.75rem;
+		align-items: baseline;
+		gap: 0.25rem;
 		min-width: 0;
+		margin-left: -0.75rem;
+		border-left: 1px solid var(--line);
+		padding-left: 1rem;
 		font-size: 0.875rem;
-		font-weight: 600;
 	}
 
+	/* A Public Name can be 40 characters long. */
 	.member span {
-		min-width: 0;
-	}
-
-	.member form {
-		flex: none;
-	}
-
-	.member button {
-		border-color: var(--line-strong);
-		background: var(--card);
-		color: var(--text);
-		padding-inline: 1rem;
-	}
-
-	.member button:hover {
-		background: var(--surface-high);
-	}
-
-	.content {
-		display: flex;
-		flex: 1;
-		flex-direction: column;
-		min-width: 0;
+		max-width: 10rem;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 
 	footer {
 		margin-top: auto;
-		border-top: 1px solid var(--line);
-		padding: 1rem 2rem;
-		font-size: 0.875rem;
 	}
 
-	/* Phones: the Member beside the name of the site, and the links in one row below. */
-	@media (max-width: 40rem) {
-		.member {
-			justify-content: end;
+	footer a {
+		color: var(--text-soft);
+		font-size: 0.875rem;
+		text-decoration: none;
+	}
+
+	.strip {
+		display: flex;
+		height: 8px;
+	}
+
+	.strip i {
+		flex: 1;
+		background: var(--cover);
+	}
+
+	/* The name of the site and the account, then the links, then the search. */
+	@media (max-width: 56rem) {
+		header .bar {
+			flex-wrap: wrap;
+			gap: 0 1rem;
+			padding-block: 0.5rem;
+		}
+
+		.brand {
+			min-height: 2.75rem;
+		}
+
+		.search {
+			order: 3;
+			flex: 1 0 100%;
+			padding-block: 0.25rem;
+		}
+
+		nav a,
+		.member button {
+			min-height: 2.75rem;
 		}
 
 		nav:has(~ .member) {
-			order: 1;
+			order: 2;
 			width: 100%;
-		}
-
-		nav:has(~ .member) :global(svg) {
-			display: none;
-		}
-
-		footer {
-			padding-inline: 1rem;
-		}
-	}
-
-	@media (min-width: 64rem) {
-		.shell {
-			flex-direction: row;
-		}
-
-		header {
-			position: sticky;
-			top: 0;
-			flex: none;
-			flex-direction: column;
-			flex-wrap: nowrap;
-			align-items: stretch;
-			gap: 2rem;
-			width: 15rem;
-			height: 100vh;
-			overflow-y: auto;
-			border-right: 1px solid var(--line);
-			border-bottom: 0;
-			padding: 1.5rem;
-		}
-
-		nav {
-			flex-direction: column;
+			margin-left: -0.75rem;
 		}
 
 		.member {
-			flex: none;
-			margin-top: auto;
-			border-top: 1px solid var(--line);
-			padding-top: 1rem;
+			margin-left: auto;
+			border-left: 0;
+			padding-left: 0;
+		}
+	}
+
+	@media (max-width: 40rem) {
+		.bar {
+			padding-inline: 1.25rem;
 		}
 	}
 </style>

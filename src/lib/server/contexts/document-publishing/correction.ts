@@ -97,8 +97,8 @@ export async function correctClassification(
 				tx,
 				{
 					recipientId: row.contributor_id,
-					subject: 'Se ha corregido uno de tus documentos de wuolalt',
-					body: `Un administrador ha corregido cómo está clasificado tu documento «${row.title}» en wuolalt. Ahora es:\n\n${changes.join('\n')}`
+					subject: 'Se ha corregido uno de tus documentos de Heylenn',
+					body: `Un administrador ha corregido cómo está clasificado tu documento «${row.title}» en Heylenn. Ahora es:\n\n${changes.join('\n')}`
 				},
 				clock.now()
 			);

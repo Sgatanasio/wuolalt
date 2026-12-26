@@ -116,8 +116,8 @@ export function createMembership({ db, mail, clock, files }: MembershipDependenc
 			try {
 				await mail.send({
 					to: email,
-					subject: `Tu código para entrar en wuolalt: ${code}`,
-					text: `Tu código para entrar en wuolalt es ${code}.\n\nCaduca en ${CODE_MINUTES} minutos y solo sirve una vez. Si no lo has pedido tú, ignora este mensaje.`
+					subject: `Tu código para entrar en Heylenn: ${code}`,
+					text: `Tu código para entrar en Heylenn es ${code}.\n\nCaduca en ${CODE_MINUTES} minutos y solo sirve una vez. Si no lo has pedido tú, ignora este mensaje.`
 				});
 			} catch {
 				// A code that never arrived neither works nor counts towards the limits.

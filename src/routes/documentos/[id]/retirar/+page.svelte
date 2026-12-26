@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Retirar un documento · wuolalt</title>
+	<title>Retirar un documento · Heylenn</title>
 </svelte:head>
 
 <main class="narrow">

@@ -125,3 +125,12 @@ test('a file larger than the server takes is refused with the same message as an
 		await rm(dir, { recursive: true, force: true });
 	}
 });
+
+test('publishing from an empty Subject starts with that Subject chosen', async ({ page }) => {
+	await openAccount(page);
+
+	await page.goto('/asignaturas/gii-sistemas-operativos');
+	await page.getByRole('link', { name: 'Publicar un documento' }).click();
+
+	await expect(page.getByLabel('Asignatura')).toHaveValue('gii-sistemas-operativos');
+});

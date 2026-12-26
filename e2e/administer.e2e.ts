@@ -63,7 +63,7 @@ test("an Administrator corrects another Member's Document's classification, and 
 	).toBeVisible();
 	await expect(page.getByRole('main')).toContainText('Ejercicios');
 
-	const message = await messageTo(email, 'Se ha corregido uno de tus documentos de wuolalt');
+	const message = await messageTo(email, 'Se ha corregido uno de tus documentos de Heylenn');
 	expect(message.text).toContain(title);
 	expect(message.text).toContain('Estructuras de Datos');
 });
@@ -88,7 +88,7 @@ test("an Administrator withdraws another Member's Document with a reason, which 
 	await expect(page.getByRole('main')).toContainText(reason);
 	expect((await page.request.get(documentUrl)).status()).toBe(410);
 
-	const message = await messageTo(email, 'Se ha retirado uno de tus documentos de wuolalt');
+	const message = await messageTo(email, 'Se ha retirado uno de tus documentos de Heylenn');
 	expect(message.text).toContain(title);
 	expect(message.text).toContain(reason);
 });

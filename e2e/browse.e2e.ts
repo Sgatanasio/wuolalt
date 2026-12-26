@@ -22,6 +22,30 @@ test('a reader browses from the University to a Subject with no Documents', asyn
 	await page.getByRole('link', { name: 'Sistemas Operativos' }).click();
 	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Sistemas Operativos');
 	await expect(
-		page.getByText('Todavía nadie ha compartido documentos de esta asignatura.')
+		page.getByText('Todavía nadie ha compartido documentos de esta asignatura')
 	).toBeVisible();
+});
+
+test('a reader finds a Subject by name, without its accents', async ({ page }) => {
+	const search = page.getByRole('searchbox', { name: 'Buscar en el catálogo' });
+
+	// While writing, a suggestion opens the Subject.
+	await expect(async () => {
+		await page.goto('/', { waitUntil: 'networkidle' });
+		await search.fill('calculo');
+		await page.getByRole('link', { name: 'Cálculo' }).click({ timeout: 1000 });
+	}).toPass();
+	await expect(page).toHaveURL('/asignaturas/gii-calculo');
+
+	// With Enter, every match is on a page of its own.
+	await search.fill('sistemas');
+	await search.press('Enter');
+	await expect(page.getByRole('heading', { level: 1 })).toHaveText('Resultados de «sistemas»');
+	await expect(page.getByRole('main').getByRole('listitem')).toHaveText([
+		/^Sistemas Inteligentes/,
+		/^Sistemas Operativos/
+	]);
+
+	await page.goto('/buscar?q=nada+parecido');
+	await expect(page.getByRole('main')).toContainText('Ningún grado ni asignatura coincide');
 });
